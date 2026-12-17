@@ -94,6 +94,32 @@
     return d;
   }
 
+
+  function localAnswer(q) {
+    var s = q.toLowerCase();
+    var bn = /[\u0980-\u09FF]/.test(q) || lang === "bn";
+    function has() { for (var i=0;i<arguments.length;i++) if (s.indexOf(arguments[i])>-1) return true; return false; }
+    if (has("chamber","time","kokhon","kobe","সময়","চেম্বার","কখন","saturday","শনিবার","gazipur","গাজীপুর","monno","মন্নু","farabi","ফারাবি","islami","ইসলামী","naya paltan","নয়াপল্টন"))
+      return bn ? "চেম্বারসমূহ:\nফারাবি জেনারেল হাসপাতাল, ধানমন্ডি — শনিবার বিকেল ৪টা–৭টা।\nগ্রিন হাসপাতাল, জয়দেবপুর, গাজীপুর — রবিবার ও মঙ্গলবার বিকেল ৪টা–৭টা।\nমন্নু মেডিকেল কলেজ ও হাসপাতাল, মানিকগঞ্জ — শুক্রবার, সোমবার ও বুধবার (সময় জানতে কল করুন)।\nইসলামী ব্যাংক হাসপাতাল, নয়াপল্টন, রুম ৩০২ — শনিবার ও বৃহস্পতিবার বিকেল ৪টা–৬টা।\nআসার আগে 01913-734526 নম্বরে কল/WhatsApp করে আজকের চেম্বার নিশ্চিত করে নিন।"
+        : "Chambers:\nFarabi General Hospital, Dhanmondi — Saturday 4:00-7:00 PM.\nGreen Hospital, Joydebpur, Gazipur — Sunday & Tuesday 4:00-7:00 PM.\nMonno Medical College & Hospital, Manikganj — Friday, Monday & Wednesday (call to confirm time).\nIslami Bank Hospital, Naya Paltan, Room 302 — Saturday & Thursday 4:00-6:00 PM.\nPlease call/WhatsApp 01913-734526 to confirm today's chamber before visiting.";
+    if (has("appointment","book","serial","অ্যাপয়েন্টমেন্ট","বুক","সিরিয়াল"))
+      return bn ? "অ্যাপয়েন্টমেন্টের জন্য 01913-734526 নম্বরে কল বা WhatsApp করুন, অথবা dr.fatemamirza@gmail.com-এ ইমেইল করুন। কোন চেম্বারে আসতে চান জানালে সময় নিশ্চিত করে দেওয়া হবে।"
+        : "To book an appointment, call or WhatsApp 01913-734526, or email dr.fatemamirza@gmail.com. Tell us which chamber you prefer and we will confirm your time.";
+    if (has("treatment","service","surgery","operation","চিকিৎসা","সার্জারি","অপারেশন","burn","পোড়া","cleft","scar","দাগ","diabetic","ডায়াবেটিক"))
+      return bn ? "ডা. ফাতেমা মির্জার বিশেষ ক্ষেত্র: পোড়া ও পোড়া-পরবর্তী পুনর্গঠন, ক্লেফট সার্জারি, ডায়াবেটিক ফুট ও দীর্ঘমেয়াদি ক্ষত, দাগের চিকিৎসা, স্কিন গ্রাফট ও ফ্ল্যাপ সার্জারি এবং নান্দনিক সার্জারি। বিস্তারিত জানতে Treatments পেজ দেখুন বা WhatsApp করুন 01913-734526।"
+        : "Dr. Fatema Mirza specialises in burn and post-burn reconstruction, cleft surgery, diabetic foot and chronic wound care, scar management, skin grafting and flap surgery, and aesthetic surgery. See the Treatments page or WhatsApp 01913-734526 for details.";
+    if (has("price","cost","fee","koto","taka","খরচ","দাম","ফি","টাকা"))
+      return bn ? "খরচ রোগীর অবস্থা ও পরীক্ষার উপর নির্ভর করে, তাই আগে চেম্বারে দেখানো দরকার। বিস্তারিত জানতে 01913-734526 নম্বরে WhatsApp করুন।"
+        : "Cost depends on your condition and examination, so an in-person consultation is needed first. WhatsApp 01913-734526 for guidance.";
+    if (has("doctor","qualification","degree","member","ডাক্তার","যোগ্যতা","সদস্য","bmdc"))
+      return bn ? "ডা. ফাতেমা মির্জা: MBBS (২০১৭), MS প্লাস্টিক সার্জারি (ঢাকা মেডিকেল কলেজ, ২০২৬), BMDC রেজি. নং 88510। তিনি মন্নু মেডিকেল কলেজ ও হাসপাতালের প্লাস্টিক ও পুনর্গঠনমূলক সার্জারি বিভাগের কনসালট্যান্ট। SOSB, SPSB, ISAPS, BSAPS ও BSBCS-এর সদস্য।"
+        : "Dr. Fatema Mirza: MBBS (2017), MS in Plastic Surgery (Dhaka Medical College, 2026), BMDC Reg. No. 88510. Consultant at Monno Medical College & Hospital. Member of SOSB, SPSB, ISAPS, BSAPS and BSBCS.";
+    if (has("phone","whatsapp","contact","email","যোগাযোগ","ফোন","নম্বর"))
+      return bn ? "যোগাযোগ: কল/WhatsApp 01913-734526, ইমেইল dr.fatemamirza@gmail.com, Facebook: facebook.com/fatemamirza27"
+        : "Contact: call/WhatsApp 01913-734526, email dr.fatemamirza@gmail.com, Facebook: facebook.com/fatemamirza27";
+    return null;
+  }
+
   function ask(q) {
     q = (q || "").trim();
     if (!q) return;
@@ -109,13 +135,13 @@
         return r.json();
       })
       .then(function (j) {
-        var a = (j && j.a) || t.fallback;
+        var a = (j && j.a) || localAnswer(q) || t.fallback;
         typing.textContent = a;
         history.push({ r: "bot", t: a });
         msgs.scrollTop = msgs.scrollHeight;
       })
       .catch(function () {
-        typing.textContent = t.fallback;
+        typing.textContent = localAnswer(q) || t.fallback;
         msgs.scrollTop = msgs.scrollHeight;
       });
   }
