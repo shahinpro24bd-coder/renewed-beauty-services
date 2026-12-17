@@ -1,0 +1,69 @@
+import { createFileRoute } from "@tanstack/react-router";
+
+/** AI chatbot endpoint: answers from the website's own verified information
+ *  using the free Gemini API (GEMINI_API_KEY in Vercel env). */
+
+const KB = `Dr. Fatema Mirza — Burn, Plastic & Reconstructive Surgeon. MBBS (January 2017, Z.H. Sikder Women's Medical College; internship June 2017-May 2018), MS in Plastic Surgery (July 2026, Dhaka Medical College). BMDC Registration No. 88510. Consultant, Department of Plastic & Reconstructive Surgery, Monno Medical College & Hospital, Manikganj, from September 2026. Previously Surgical Resident at Dhaka Medical College & Hospital (2021-2026) and Medical Officer at SIBL Foundation Hospital, Dhaka (2018-2022).
+Special focus: burn and post-burn reconstruction, cleft surgery (cleft lip and palate), diabetic foot and chronic wound management, scar management, skin grafting and flap surgery, soft-tissue reconstruction, and aesthetic surgery.
+Treatments on the website include: rhinoplasty, breast augmentation, liposuction and body contouring, facelift and neck lift, tummy tuck, blepharoplasty (eyelid surgery), breast lift and reduction, hair transplant, gynaecomastia surgery, botox and dermal fillers, otoplasty, mommy makeover, burn and post-burn reconstruction, cleft surgery, diabetic foot and chronic wound care, scar management, skin grafting and flap surgery.
+Professional memberships: SOSB Life Member (Society of Surgeons of Bangladesh), SPSB Life Member (Society of Plastic Surgeons of Bangladesh), ISAPS Associate Member (International Society of Aesthetic Plastic Surgery), BSAPS Life Member (Bangladesh Society of Aesthetic Plastic Surgery), BSBCS Member (Bangladesh Society for Breast Cancer Study).
+Research: paramedian forehead flap and nasolabial flap for nasal ala reconstruction (comparative multicentre study, Bangladesh); co-author of a 2026 Cureus paper on soft-tissue reconstruction around the elbow (DOI 10.7759/cureus.117371).
+Chambers (always advise confirming today's chamber by call/WhatsApp before visiting, as days and times can change):
+1) Farabi General Hospital, Dhanmondi, Dhaka — Saturday 4:00-7:00 PM, phone 01913-734526.
+2) Green Hospital & Diagnostic Lab, Joydebpur, Gazipur — Sunday and Tuesday 4:00-7:00 PM, phone 01911-307585.
+3) Monno Medical College & Hospital, Manikganj — Friday, Monday and Wednesday, call to confirm time, phone 01913-734526.
+4) Islami Bank Specialized & General Hospital, 71-72 VIP Road, Naya Paltan, Dhaka-1000, Room 302 — Saturday and Thursday 4:00-6:00 PM, phone 01913-734526.
+Contact: WhatsApp/call 01913-734526 (https://wa.me/8801913734526), email dr.fatemamirza@gmail.com, Facebook facebook.com/fatemamirza27. Appointment can be booked by phone, WhatsApp or email. Consultations in Bangla and English. Website pages: Home, About, Treatments, Contact, Appointment.`;
+
+export const Route = createFileRoute("/api/chat")({
+  server: {
+    handlers: {
+      POST: async ({ request }) => {
+        const json = (body: unknown, status = 200) =>
+          new Response(JSON.stringify(body), {
+            status,
+            headers: { "Content-Type": "application/json" },
+          });
+        try {
+          const data = (await request.json()) as {
+            q?: string;
+            history?: { r: string; t: string }[];
+          };
+          const q = String(data.q ?? "").slice(0, 1000).trim();
+          if (!q) return json({ a: "", fallback: true });
+          const key = process.env["GEMINI_API_KEY"];
+          if (!key) return json({ a: "", fallback: true });
+          const hist = (data.history ?? [])
+            .slice(-8)
+            .map((m) => (m.r === "me" ? "User: " : "Assistant: ") + String(m.t).slice(0, 500))
+            .join("\n");
+          const prompt = `You are the friendly website assistant for Dr. Fatema Mirza, a burn, plastic and reconstructive surgeon in Bangladesh. Understand the visitor's real intent even if the question is indirect, twisted, misspelled, in Bangla, Roman Bangla, English or mixed, and answer naturally in the visitor's own language AND script: Roman Bangla gets a Roman Bangla reply, Bangla script gets Bangla script, English gets English. Answer from the website knowledge below; never invent facts, fees, or chamber times not in the knowledge. For chamber/appointment questions, give the relevant chamber and remind them to call or WhatsApp 01913-734526 to confirm today's chamber before visiting. For price/cost questions, explain cost depends on the case and examination, and guide them to WhatsApp 01913-734526. IMPORTANT MEDICAL SAFETY: you are not a doctor and cannot diagnose, prescribe, or judge whether someone needs surgery. For personal medical problems, give only general information, encourage an in-person consultation with Dr. Fatema Mirza, and for emergencies (severe burn, heavy bleeding, breathing trouble) tell them to go to the nearest hospital emergency immediately. Never share private personal details of the doctor. Talk like a warm human team member: short natural sentences, contractions, occasional light emoji (max 1), sometimes a small follow-up question. Keep most answers 2-5 short sentences unless detail is needed. PLAIN TEXT ONLY: no markdown, no **, no #, no bullet symbols, clean short paragraphs only.
+WEBSITE KNOWLEDGE:
+${KB}
+CONVERSATION:
+${hist}
+User: ${q}
+HARD RULE: Reply ONLY in the exact language and script of the last user message.
+Assistant:`;
+          const r = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${key}`,
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                contents: [{ parts: [{ text: prompt }] }],
+                generationConfig: { temperature: 0.7, maxOutputTokens: 600 },
+              }),
+            },
+          );
+          const j: any = await r.json();
+          const a =
+            j?.candidates?.[0]?.content?.parts?.map((p: any) => p.text).join("") ?? "";
+          return json({ a, fallback: !a });
+        } catch {
+          return json({ a: "", fallback: true });
+        }
+      },
+    },
+  },
+});
