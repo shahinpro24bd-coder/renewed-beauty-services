@@ -35,6 +35,7 @@
   var t = T[lang] || T.en;
 
   var css =
+    ".back-to-top{display:none!important}"+
     ".fm-chat-wrap{position:fixed;right:18px;bottom:18px;z-index:99990;display:flex;flex-direction:column;align-items:flex-end;gap:12px;font-family:'Hind Siliguri','Work Sans',sans-serif}" +
     ".fm-wa-btn{width:56px;height:56px;border-radius:50%;background:#25d366;color:#fff;display:flex;align-items:center;justify-content:center;font-size:28px;box-shadow:0 10px 28px rgba(0,0,0,.25);text-decoration:none}" +
     ".fm-chat-btn{width:60px;height:60px;border-radius:50%;border:2px solid #d4af37;background:linear-gradient(145deg,#1c2b4a,#0f1c33);color:#f3d27a;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:26px;box-shadow:0 12px 32px rgba(15,28,51,.45)}" +
