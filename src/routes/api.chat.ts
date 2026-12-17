@@ -31,8 +31,9 @@ export const Route = createFileRoute("/api/chat")({
           };
           const q = String(data.q ?? "").slice(0, 1000).trim();
           if (!q) return json({ a: "", fallback: true });
+          const groqKey = process.env["GROQ_API_KEY"];
           const key = process.env["GEMINI_API_KEY"];
-          if (!key) return json({ a: "", fallback: true });
+          if (!groqKey && !key) return json({ a: "", fallback: true });
           const hist = (data.history ?? [])
             .slice(-8)
             .map((m) => (m.r === "me" ? "User: " : "Assistant: ") + String(m.t).slice(0, 500))
@@ -45,6 +46,25 @@ ${hist}
 User: ${q}
 HARD RULE: Reply ONLY in the exact language and script of the last user message.
 Assistant:`;
+          if (groqKey) {
+            const gr = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${groqKey}`,
+              },
+              body: JSON.stringify({
+                model: "llama-3.3-70b-versatile",
+                messages: [{ role: "user", content: prompt }],
+                temperature: 0.7,
+                max_tokens: 450,
+              }),
+            });
+            const gj: any = await gr.json();
+            const ga = gj?.choices?.[0]?.message?.content ?? "";
+            if (ga) return json({ a: ga, fallback: false });
+            if (!key) return json({ a: "", fallback: true });
+          }
           const r = await fetch(
             `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${key}`,
             {
