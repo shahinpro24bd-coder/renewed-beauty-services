@@ -12,3 +12,5 @@ Allow: /
 
 User-agent: *
 Allow: /
+
+Sitemap: https://drfatemamirza.vercel.app/sitemap.xml
