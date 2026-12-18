@@ -55,7 +55,7 @@ Assistant:`;
               url: "https://models.github.ai/inference/chat/completions",
               key: ghKey,
               model: "openai/gpt-4o-mini",
-              ms: 9000,
+              ms: 25000,
             },
             groqKey && {
               url: "https://api.groq.com/openai/v1/chat/completions",
