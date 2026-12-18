@@ -31,6 +31,7 @@ export const Route = createFileRoute("/api/chat")({
           };
           const q = String(data.q ?? "").slice(0, 1000).trim();
           if (!q) return json({ a: "", fallback: true });
+          const ghKey = process.env["GITHUB_MODELS_TOKEN"];
           const groqKey = process.env["GROQ_API_KEY"];
           const cerebrasKey = process.env["CEREBRAS_API_KEY"];
           const openrouterKey = process.env["OPENROUTER_API_KEY"];
@@ -50,6 +51,12 @@ User: ${q}
 HARD RULE: Reply ONLY in the exact language and script of the last user message.
 Assistant:`;
           const providers = [
+            ghKey && {
+              url: "https://models.github.ai/inference/chat/completions",
+              key: ghKey,
+              model: "openai/gpt-4o-mini",
+              ms: 9000,
+            },
             groqKey && {
               url: "https://api.groq.com/openai/v1/chat/completions",
               key: groqKey,
