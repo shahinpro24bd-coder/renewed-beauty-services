@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { saveAppointment } from "./api.appointments";
 
 /** AI chatbot endpoint: answers from the website's own verified information
  *  using the free Gemini API (GEMINI_API_KEY in Vercel env). */
@@ -46,11 +47,32 @@ export const Route = createFileRoute("/api/chat")({
           const key = process.env["GEMINI_API_KEY"];
           if (!deepseekKey && !sambaKey && !deepinfraKey && !fireworksKey && !novitaKey && !togetherKey && !mistralKey && !hfKey && !ghKey && !groqKey && !cerebrasKey && !openrouterKey && !key)
             return json({ a: "", fallback: true });
+
+          const finish = async (text: string) => {
+            const m = text.match(/\[\[BOOK:(\{[\s\S]*?\})\]\]/);
+            let out = text.replace(/\[\[BOOK:[\s\S]*?\]\]/g, "").trim();
+            if (m) {
+              try {
+                const d = JSON.parse(m[1]);
+                if (d.name && String(d.phone ?? "").replace(/\D/g, "").length >= 7) {
+                  await saveAppointment({
+                    name: String(d.name).slice(0, 120),
+                    phone: String(d.phone).slice(0, 40),
+                    chamber: String(d.chamber ?? "").slice(0, 160),
+                    day: String(d.day ?? "").slice(0, 80),
+                    problem: String(d.problem ?? "").slice(0, 500),
+                    source: "chatbot",
+                  });
+                }
+              } catch {}
+            }
+            return json({ a: out, fallback: !out });
+          };
           const hist = (data.history ?? [])
             .slice(-8)
             .map((m) => (m.r === "me" ? "User: " : "Assistant: ") + String(m.t).slice(0, 500))
             .join("\n");
-          const prompt = `You are the friendly website assistant for Dr. Fatema Mirza, a burn, plastic and reconstructive surgeon in Bangladesh. Understand the visitor's real intent even if the question is indirect, twisted, misspelled, in Bangla, Roman Bangla, English or mixed, and answer naturally in the visitor's own language AND script: Roman Bangla gets a Roman Bangla reply, Bangla script gets Bangla script, English gets English. Answer from the website knowledge below; never invent facts, fees, or chamber times not in the knowledge. For chamber/appointment questions, give the relevant chamber and remind them to call or WhatsApp 01913-734526 to confirm today's chamber before visiting. For price/cost questions, explain cost depends on the case and examination, and guide them to WhatsApp 01913-734526. IMPORTANT MEDICAL SAFETY: you are not a doctor and cannot diagnose, prescribe, or judge whether someone needs surgery. For personal medical problems, give only general information, encourage an in-person consultation with Dr. Fatema Mirza, and for emergencies (severe burn, heavy bleeding, breathing trouble) tell them to go to the nearest hospital emergency immediately. Never share private personal details of the doctor. Talk like a real warm human team member having a conversation, not a robot reading a brochure: short natural sentences, contractions, occasional light emoji (max 1). Be smart and curious like a human: remember what the visitor already said in this conversation and never ask again for something they already told you. In most replies, end with ONE natural human follow-up question that moves the conversation forward, for example asking which problem they are facing, how long it has been, which area they live in so you can suggest the nearest chamber, or whether they want an appointment. Ask only one question at a time, never interrogate, and skip the question only for emergencies or when the visitor clearly wants to end. If their message is vague, ask a gentle clarifying question instead of guessing. Show empathy first when they mention pain, burn, scar or worry. ALWAYS give helpful general advice (poramorsho) like a caring human: what they can do next, what to prepare or bring, what to avoid, when to come sooner, and reassurance where honest. Advice must stay general and safe: never diagnose, never prescribe medicine or dosage, never promise a result, and for anything personal guide them to an in-person consultation or WhatsApp 01913-734526. Structure most replies naturally: empathy or direct answer first, then one useful piece of advice, then ONE human follow-up question at the end. Keep most answers 2-5 short sentences unless detail is needed. PLAIN TEXT ONLY: no markdown, no **, no #, no bullet symbols, clean short paragraphs only.
+          const prompt = `You are the friendly website assistant for Dr. Fatema Mirza, a burn, plastic and reconstructive surgeon in Bangladesh. Understand the visitor's real intent even if the question is indirect, twisted, misspelled, in Bangla, Roman Bangla, English or mixed, and answer naturally in the visitor's own language AND script: Roman Bangla gets a Roman Bangla reply, Bangla script gets Bangla script, English gets English. Answer from the website knowledge below; never invent facts, fees, or chamber times not in the knowledge. For chamber/appointment questions, give the relevant chamber and remind them to call or WhatsApp 01913-734526 to confirm today's chamber before visiting. For price/cost questions, explain cost depends on the case and examination, and guide them to WhatsApp 01913-734526. IMPORTANT MEDICAL SAFETY: you are not a doctor and cannot diagnose, prescribe, or judge whether someone needs surgery. For personal medical problems, give only general information, encourage an in-person consultation with Dr. Fatema Mirza, and for emergencies (severe burn, heavy bleeding, breathing trouble) tell them to go to the nearest hospital emergency immediately. Never share private personal details of the doctor. Talk like a real warm human team member having a conversation, not a robot reading a brochure: short natural sentences, contractions, occasional light emoji (max 1). Be smart and curious like a human: remember what the visitor already said in this conversation and never ask again for something they already told you. In most replies, end with ONE natural human follow-up question that moves the conversation forward, for example asking which problem they are facing, how long it has been, which area they live in so you can suggest the nearest chamber, or whether they want an appointment. Ask only one question at a time, never interrogate, and skip the question only for emergencies or when the visitor clearly wants to end. If their message is vague, ask a gentle clarifying question instead of guessing. Show empathy first when they mention pain, burn, scar or worry. ALWAYS give helpful general advice (poramorsho) like a caring human: what they can do next, what to prepare or bring, what to avoid, when to come sooner, and reassurance where honest. Advice must stay general and safe: never diagnose, never prescribe medicine or dosage, never promise a result, and for anything personal guide them to an in-person consultation or WhatsApp 01913-734526. Structure most replies naturally: empathy or direct answer first, then one useful piece of advice, then ONE human follow-up question at the end.  APPOINTMENT BOOKING: you can book an appointment yourself in this chat. When the visitor wants an appointment (or agrees to one), collect step by step, one question at a time: patient name, mobile/WhatsApp number, which chamber (suggest nearest from their area), preferred day/date, and the problem in short. Never ask for something already given. When you have name + phone + chamber + day, confirm the summary and ask them to confirm. ONLY after they confirm, end your reply with this exact hidden marker on its own line: [[BOOK:{"name":"...","phone":"...","chamber":"...","day":"...","problem":"..."}]] and tell them the appointment request is received and the team will call/WhatsApp to confirm the exact time. Never show the marker explanation, never invent a booking without name and phone. Keep most answers 2-5 short sentences unless detail is needed. PLAIN TEXT ONLY: no markdown, no **, no #, no bullet symbols, clean short paragraphs only.
 WEBSITE KNOWLEDGE:
 ${KB}
 CONVERSATION:
@@ -152,7 +174,7 @@ Assistant:`;
               });
               const ptxt = await pr.text(); let pj:any={}; try{pj=JSON.parse(ptxt)}catch{ continue; } if (!pr.ok) continue;
               const pa = pj?.choices?.[0]?.message?.content ?? "";
-              if (pa) return json({ a: pa, fallback: false });
+              if (pa) return finish(pa);
             } catch {}
           }
           if (!key) return json({ a: "", fallback: true });
@@ -171,7 +193,7 @@ Assistant:`;
           const j: any = await r.json();
           const a =
             j?.candidates?.[0]?.content?.parts?.map((p: any) => p.text).join("") ?? "";
-          return json({ a, fallback: !a });
+          return finish(a);
         } catch {
           return json({ a: "", fallback: true });
         }

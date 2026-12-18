@@ -14,6 +14,7 @@ const PAGES = [
 const ADMIN_USER = "admin";
 const ADMIN_PASSWORD = "admin123";
 const SESSION_KEY = "site_admin_session_v1";
+const APPT_KEY = "fatema-007e1d42afd0a159efe0e4b8";
 const CONTENT_KEY = "site_local_content_v1";
 
 type LocalContent = {
@@ -131,9 +132,51 @@ function LoginScreen({ onSuccess }: { onSuccess: () => void }) {
   );
 }
 
+
+function AppointmentsPanel({ onClose }: { onClose: () => void }) {
+  const [items, setItems] = useState<any[]>([]);
+  const [msg, setMsg] = useState("Loading...");
+  useEffect(() => {
+    fetch("/api/appointments", { headers: { "x-admin-key": APPT_KEY } })
+      .then((r) => r.json())
+      .then((j) => { setItems(j.appointments ?? []); setMsg(j.ok ? "" : "Load failed"); })
+      .catch(() => setMsg("Load failed"));
+  }, []);
+  return (
+    <div className="fixed inset-0 z-50 overflow-auto bg-muted p-4">
+      <div className="mx-auto max-w-4xl rounded-xl border border-border bg-card p-5 shadow-sm">
+        <div className="mb-4 flex items-center justify-between">
+          <h2 className="text-lg font-semibold">Appointments ({items.length})</h2>
+          <Button type="button" variant="ghost" size="sm" onClick={onClose}>Close</Button>
+        </div>
+        {msg ? <p className="text-sm text-muted-foreground">{msg}</p> : null}
+        {!msg && !items.length ? <p className="text-sm text-muted-foreground">No appointments yet. AI chatbot bookings will appear here.</p> : null}
+        <div className="space-y-3">
+          {items.map((a) => (
+            <div key={a.id} className="rounded-lg border border-border p-4 text-sm">
+              <div className="flex flex-wrap items-center gap-2">
+                <strong>{a.name}</strong>
+                <a className="text-primary underline" href={"https://wa.me/" + String(a.phone).replace(/\D/g, "")} target="_blank" rel="noreferrer">{a.phone}</a>
+                <span className="rounded-full bg-muted px-2 py-0.5 text-xs">{a.status}</span>
+                <span className="text-xs text-muted-foreground">{new Date(a.createdAt).toLocaleString()}</span>
+              </div>
+              <div className="mt-1 text-muted-foreground">
+                {a.chamber ? <div>Chamber: {a.chamber}</div> : null}
+                {a.day ? <div>Day: {a.day}</div> : null}
+                {a.problem ? <div>Problem: {a.problem}</div> : null}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function Editor({ onSignOut }: { onSignOut: () => void }) {
   const frameRef = useRef<HTMLIFrameElement>(null);
   const [page, setPage] = useState<string>("index");
+  const [showAppts, setShowAppts] = useState(false);
   const [lang, setLang] = useState<string>("tr");
   const [dirty, setDirty] = useState<Record<string, string>>({});
   const [status, setStatus] = useState<Status>({ tone: "idle", message: "" });
@@ -230,9 +273,9 @@ function Editor({ onSignOut }: { onSignOut: () => void }) {
     <div className="flex h-dvh min-h-0 flex-col bg-muted">
       <header className="grid shrink-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b border-border bg-card px-3 py-3 sm:px-4 lg:flex lg:flex-wrap">
         <div className="flex min-w-0 items-center gap-3">
-          <span className="shrink-0 text-sm font-semibold text-card-foreground">
-            İçerik Yönetimi
-          </span>
+          <span className="shrink-0 text-sm font-semibold text-card-foreground">İçerik Yönetimi</span>
+          <Button type="button" size="sm" onClick={() => setShowAppts(true)}>Appointments</Button>
+          {showAppts ? <AppointmentsPanel onClose={() => setShowAppts(false)} /> : null}
           <select
             aria-label="Düzenlenecek sayfa"
             value={page}
