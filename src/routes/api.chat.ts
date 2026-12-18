@@ -102,7 +102,7 @@ Assistant:`;
               });
               const pj: any = await pr.json(); if (!pr.ok) return json({ a: "", fallback: true, dbg: pr.status, err: String(pj?.error?.message ?? pj?.message ?? "").slice(0,200) });
               const pa = pj?.choices?.[0]?.message?.content ?? "";
-              if (pa) return json({ a: pa, fallback: false });
+              if (pa) return json({ a: pa, fallback: false }); return json({ a: "", fallback: true, dbg: "empty", keys: Object.keys(pj||{}), choice: JSON.stringify(pj?.choices?.[0]??null).slice(0,300) });
             } catch {}
           }
           if (!key) return json({ a: "", fallback: true });
