@@ -54,7 +54,7 @@ Assistant:`;
             ghKey && {
               url: "https://models.github.ai/inference/chat/completions",
               key: ghKey,
-              model: "openai/gpt-4o-mini",
+              model: "meta/llama-3.3-70b-instruct",
               ms: 25000,
             },
             groqKey && {
