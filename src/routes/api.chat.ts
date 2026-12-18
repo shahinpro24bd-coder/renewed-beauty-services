@@ -54,22 +54,32 @@ Assistant:`;
               url: "https://api.groq.com/openai/v1/chat/completions",
               key: groqKey,
               model: "llama-3.3-70b-versatile",
+              ms: 9000,
+            },
+            groqKey && {
+              url: "https://api.groq.com/openai/v1/chat/completions",
+              key: groqKey,
+              model: "llama-3.1-8b-instant",
+              ms: 6000,
             },
             cerebrasKey && {
               url: "https://api.cerebras.ai/v1/chat/completions",
               key: cerebrasKey,
               model: "gpt-oss-120b",
+              ms: 7000,
             },
             openrouterKey && {
               url: "https://openrouter.ai/api/v1/chat/completions",
               key: openrouterKey,
               model: "meta-llama/llama-3.3-70b-instruct:free",
+              ms: 7000,
             },
-          ].filter(Boolean) as { url: string; key: string; model: string }[];
+          ].filter(Boolean) as { url: string; key: string; model: string; ms: number }[];
           for (const provider of providers) {
             try {
               const pr = await fetch(provider.url, {
                 method: "POST",
+                signal: AbortSignal.timeout(provider.ms),
                 headers: {
                   "Content-Type": "application/json",
                   Authorization: `Bearer ${provider.key}`,
@@ -78,7 +88,7 @@ Assistant:`;
                   model: provider.model,
                   messages: [{ role: "user", content: prompt }],
                   temperature: 0.7,
-                  max_tokens: 450,
+                  max_tokens: 320,
                 }),
               });
               const pj: any = await pr.json();
@@ -91,6 +101,7 @@ Assistant:`;
             `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${key}`,
             {
               method: "POST",
+              signal: AbortSignal.timeout(9000),
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({
                 contents: [{ parts: [{ text: prompt }] }],

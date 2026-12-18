@@ -126,24 +126,49 @@
     if (!q) return;
     addMsg(q, "me");
     history.push({ r: "me", t: q });
+    var local = localAnswer(q);
+    // Quick-button taps are known topics: answer instantly, no network wait.
+    if (local && t.quick.indexOf(q) > -1) {
+      addMsg(local, "bot");
+      history.push({ r: "bot", t: local });
+      return;
+    }
     var typing = addMsg(t.typing, "bot");
+    var done = false;
+    // If the AI is slow and we already know this topic, show the known
+    // answer after 4s instead of leaving the visitor staring at Typing...
+    var slowTimer = setTimeout(function () {
+      if (!done && local) {
+        typing.textContent = local;
+        msgs.scrollTop = msgs.scrollHeight;
+      }
+    }, 4000);
+    var ctrl = window.AbortController ? new AbortController() : null;
+    var hardTimer = setTimeout(function () {
+      if (ctrl) ctrl.abort();
+    }, 15000);
+    function finish(a) {
+      done = true;
+      clearTimeout(slowTimer);
+      clearTimeout(hardTimer);
+      typing.textContent = a;
+      history.push({ r: "bot", t: a });
+      msgs.scrollTop = msgs.scrollHeight;
+    }
     fetch("/api/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ q: q, history: history.slice(0, -1) }),
+      signal: ctrl ? ctrl.signal : undefined,
     })
       .then(function (r) {
         return r.json();
       })
       .then(function (j) {
-        var a = (j && j.a) || localAnswer(q) || t.fallback;
-        typing.textContent = a;
-        history.push({ r: "bot", t: a });
-        msgs.scrollTop = msgs.scrollHeight;
+        finish((j && j.a) || local || t.fallback);
       })
       .catch(function () {
-        typing.textContent = localAnswer(q) || t.fallback;
-        msgs.scrollTop = msgs.scrollHeight;
+        finish(local || t.fallback);
       });
   }
 
