@@ -31,6 +31,7 @@ export const Route = createFileRoute("/api/chat")({
           };
           const q = String(data.q ?? "").slice(0, 1000).trim();
           if (!q) return json({ a: "", fallback: true });
+          const deepseekKey = process.env["DEEPSEEK_API_KEY"];
           const sambaKey = process.env["SAMBANOVA_API_KEY"];
           const deepinfraKey = process.env["DEEPINFRA_TOKEN"];
           const fireworksKey = process.env["FIREWORKS_API_KEY"];
@@ -43,7 +44,7 @@ export const Route = createFileRoute("/api/chat")({
           const cerebrasKey = process.env["CEREBRAS_API_KEY"];
           const openrouterKey = process.env["OPENROUTER_API_KEY"];
           const key = process.env["GEMINI_API_KEY"];
-          if (!sambaKey && !deepinfraKey && !fireworksKey && !novitaKey && !togetherKey && !mistralKey && !hfKey && !ghKey && !groqKey && !cerebrasKey && !openrouterKey && !key)
+          if (!deepseekKey && !sambaKey && !deepinfraKey && !fireworksKey && !novitaKey && !togetherKey && !mistralKey && !hfKey && !ghKey && !groqKey && !cerebrasKey && !openrouterKey && !key)
             return json({ a: "", fallback: true });
           const hist = (data.history ?? [])
             .slice(-8)
@@ -58,6 +59,12 @@ User: ${q}
 HARD RULE: Reply ONLY in the exact language and script of the last user message.
 Assistant:`;
           const providers = [
+            deepseekKey && {
+              url: "https://api.deepseek.com/chat/completions",
+              key: deepseekKey,
+              model: "deepseek-chat",
+              ms: 20000,
+            },
             sambaKey && {
               url: "https://api.sambanova.ai/v1/chat/completions",
               key: sambaKey,
