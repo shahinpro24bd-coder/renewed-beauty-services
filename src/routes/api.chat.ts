@@ -36,7 +36,7 @@ export const Route = createFileRoute("/api/chat")({
           const cerebrasKey = process.env["CEREBRAS_API_KEY"];
           const openrouterKey = process.env["OPENROUTER_API_KEY"];
           const key = process.env["GEMINI_API_KEY"];
-          if (!groqKey && !cerebrasKey && !openrouterKey && !key)
+          if (!ghKey && !groqKey && !cerebrasKey && !openrouterKey && !key)
             return json({ a: "", fallback: true });
           const hist = (data.history ?? [])
             .slice(-8)
