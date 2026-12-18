@@ -100,7 +100,7 @@ Assistant:`;
                   max_tokens: 320,
                 }),
               });
-              const pj: any = await pr.json(); if (!pr.ok) return json({ a: "", fallback: true, dbg: pr.status, err: String(pj?.error?.message ?? pj?.message ?? "").slice(0,200) });
+              const ptxt = await pr.text(); let pj:any={}; try{pj=JSON.parse(ptxt)}catch{ return json({a:'',fallback:true,dbg:pr.status,err:ptxt.slice(0,200)}); } if (!pr.ok) return json({ a: "", fallback: true, dbg: pr.status, err: String(pj?.error?.message ?? pj?.message ?? "").slice(0,200) });
               const pa = pj?.choices?.[0]?.message?.content ?? "";
               if (pa) return json({ a: pa, fallback: false }); return json({ a: "", fallback: true, dbg: "empty", keys: Object.keys(pj||{}), choice: JSON.stringify(pj?.choices?.[0]??null).slice(0,300) });
             } catch (e:any) { return json({a:'',fallback:true,dbg:'fetcherr',err:String(e?.message??e).slice(0,200)}); }
