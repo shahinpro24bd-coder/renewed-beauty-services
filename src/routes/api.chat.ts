@@ -89,6 +89,8 @@ Assistant:`;
                 signal: AbortSignal.timeout(provider.ms),
                 headers: {
                   "Content-Type": "application/json",
+                  Accept: "application/vnd.github+json",
+                  "X-GitHub-Api-Version": "2022-11-28",
                   Authorization: `Bearer ${provider.key}`,
                 },
                 body: JSON.stringify({
@@ -98,7 +100,7 @@ Assistant:`;
                   max_tokens: 320,
                 }),
               });
-              const pj: any = await pr.json();
+              const pj: any = await pr.json(); if (!pr.ok) return json({ a: "", fallback: true, dbg: pr.status, err: String(pj?.error?.message ?? pj?.message ?? "").slice(0,200) });
               const pa = pj?.choices?.[0]?.message?.content ?? "";
               if (pa) return json({ a: pa, fallback: false });
             } catch {}
