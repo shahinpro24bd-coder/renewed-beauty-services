@@ -1830,23 +1830,27 @@ html[lang="bn"] .hero-reference-word {
 
     .hero-reference-word,
     html[lang="bn"] .hero-reference-word {
-        top: 30px;
-        left: 50%;
-        width: calc(100% - 40px);
+        top: 50%;
+        left: auto;
+        right: 16px;
+        width: auto;
         padding-inline: 0;
-        font-size: 13px;
+        font-size: 15px;
         font-weight: 700;
-        line-height: 1.4;
-        letter-spacing: 4px;
+        line-height: 1;
+        letter-spacing: 7px;
         text-align: center;
         white-space: nowrap;
-        color: rgba(255,250,241,.92);
+        writing-mode: vertical-rl;
+        transform: translateY(-50%);
+        color: rgba(255,250,241,.6);
         -webkit-text-stroke: 0;
         text-shadow: 0 2px 10px rgba(70,42,10,.25);
+        animation: none;
     }
 
     .hero-reference-copy {
-        top: 104px;
+        top: 64px;
     }
 
     .hero-reference-doctor {
@@ -1858,8 +1862,8 @@ html[lang="bn"] .hero-reference-word {
 @media (max-width: 380px) {
     .hero-reference { min-height: 870px; }
     .hero-reference-word,
-    html[lang="bn"] .hero-reference-word { top: 30px; font-size: 12px; letter-spacing: 2px; }
-    .hero-reference-copy { top: 100px; }
+    html[lang="bn"] .hero-reference-word { top: 50%; font-size: 13px; letter-spacing: 4px; }
+    .hero-reference-copy { top: 60px; }
 }
 
 /* Refined chambers */
