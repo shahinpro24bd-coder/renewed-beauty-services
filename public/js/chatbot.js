@@ -40,7 +40,7 @@
     ".fm-wa-btn{width:56px;height:56px;border-radius:50%;background:#25d366;color:#fff;display:flex;align-items:center;justify-content:center;font-size:28px;box-shadow:0 10px 28px rgba(0,0,0,.25);text-decoration:none}" +
     ".fm-chat-btn{width:60px;height:60px;border-radius:50%;border:2px solid #d4af37;background:linear-gradient(145deg,#1c2b4a,#0f1c33);color:#f3d27a;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:26px;box-shadow:0 12px 32px rgba(15,28,51,.45)}" +
     ".fm-chat-btn:hover{transform:translateY(-2px)}" +
-    ".fm-chat-box{display:none;width:min(370px,calc(100vw - 32px));height:min(540px,calc(100dvh - 170px));background:#fffdf7;border:1px solid #e7d9ae;border-radius:20px;overflow:hidden;box-shadow:0 24px 60px rgba(15,28,51,.35);flex-direction:column}" +
+    ".fm-greet{display:none;max-width:270px;background:#fffdf7;border:1px solid #e7d9ae;border-radius:18px 18px 4px 18px;box-shadow:0 18px 44px rgba(15,28,51,.3);padding:14px 16px 12px;cursor:pointer;animation:fmGreetIn .45s cubic-bezier(.2,.8,.2,1) both}" +".fm-greet.show{display:block}" +".fm-greet p{margin:0;font-size:14.5px;line-height:1.6;color:#26324a}" +".fm-greet b{color:#8a6d1f}" +".fm-greet-x{float:right;background:none;border:none;color:#8a6d1f;font-size:18px;cursor:pointer;line-height:1;padding:0 0 4px 8px}" +"@keyframes fmGreetIn{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}" +".fm-chat-box{display:none;width:min(370px,calc(100vw - 32px));height:min(540px,calc(100dvh - 170px));background:#fffdf7;border:1px solid #e7d9ae;border-radius:20px;overflow:hidden;box-shadow:0 24px 60px rgba(15,28,51,.35);flex-direction:column}" +
     ".fm-chat-box.open{display:flex}" +
     ".fm-chat-head{background:linear-gradient(135deg,#16263f,#0f1c33);color:#fff;padding:16px 18px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}" +
     ".fm-chat-head h4{margin:0;font-size:17px;color:#f3d27a;font-family:'Noto Serif Bengali','Playfair Display',serif}" +
@@ -66,6 +66,7 @@
   var wrap = document.createElement("div");
   wrap.className = "fm-chat-wrap";
   wrap.innerHTML =
+    '<div class="fm-greet" role="button" aria-label="' + t.title + '"><button type="button" class="fm-greet-x" aria-label="Close">&times;</button><p>' + t.hello + '</p></div>' +
     '<div class="fm-chat-box" role="dialog" aria-label="' + t.title + '">' +
     '<div class="fm-chat-head"><div><h4>' + t.title + "</h4><p>" + t.sub + "</p></div>" +
     '<button type="button" class="fm-chat-close" aria-label="Close">&times;</button></div>' +
@@ -197,6 +198,24 @@
   wrap.querySelector(".fm-chat-close").addEventListener("click", function () {
     box.classList.remove("open");
   });
+  var greet = wrap.querySelector(".fm-greet");
+  function openChat() {
+    greet.classList.remove("show");
+    box.classList.add("open");
+    if (!greeted) { greeted = true; addMsg(t.hello, "bot"); }
+    setTimeout(function () { input.focus(); }, 60);
+  }
+  greet.addEventListener("click", openChat);
+  greet.querySelector(".fm-greet-x").addEventListener("click", function (e) {
+    e.stopPropagation();
+    greet.classList.remove("show");
+    try { sessionStorage.setItem("fm-greet-closed", "1"); } catch (err) {}
+  });
+  setTimeout(function () {
+    var closed = false;
+    try { closed = sessionStorage.getItem("fm-greet-closed") === "1"; } catch (err) {}
+    if (!closed && !box.classList.contains("open")) greet.classList.add("show");
+  }, 1400);
   form.addEventListener("submit", function (e) {
     e.preventDefault();
     var q = input.value;
