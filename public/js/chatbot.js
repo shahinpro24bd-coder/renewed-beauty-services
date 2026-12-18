@@ -37,7 +37,6 @@
   var css =
     ".back-to-top{display:none!important}"+
     ".fm-chat-wrap{position:fixed;right:18px;bottom:18px;z-index:99990;display:flex;flex-direction:column;align-items:flex-end;gap:12px;font-family:'Hind Siliguri','Work Sans',sans-serif}" +
-    ".fm-wa-btn{width:56px;height:56px;border-radius:50%;background:#25d366;color:#fff;display:flex;align-items:center;justify-content:center;font-size:28px;box-shadow:0 10px 28px rgba(0,0,0,.25);text-decoration:none}" +
     ".fm-chat-btn{width:60px;height:60px;border-radius:50%;border:2px solid #d4af37;background:linear-gradient(145deg,#1c2b4a,#0f1c33);color:#f3d27a;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:26px;box-shadow:0 12px 32px rgba(15,28,51,.45)}" +
     ".fm-chat-btn:hover{transform:translateY(-2px)}" +
     ".fm-greet{display:none;max-width:270px;background:#fffdf7;border:1px solid #e7d9ae;border-radius:18px 18px 4px 18px;box-shadow:0 18px 44px rgba(15,28,51,.3);padding:14px 16px 12px;cursor:pointer;animation:fmGreetIn .45s cubic-bezier(.2,.8,.2,1) both}" +".fm-greet.show{display:block}" +".fm-greet p{margin:0;font-size:14.5px;line-height:1.6;color:#26324a}" +".fm-greet b{color:#8a6d1f}" +".fm-greet-x{float:right;background:none;border:none;color:#8a6d1f;font-size:18px;cursor:pointer;line-height:1;padding:0 0 4px 8px}" +"@keyframes fmGreetIn{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}" +".fm-chat-box{display:none;width:min(370px,calc(100vw - 32px));height:min(540px,calc(100dvh - 170px));background:#fffdf7;border:1px solid #e7d9ae;border-radius:20px;overflow:hidden;box-shadow:0 24px 60px rgba(15,28,51,.35);flex-direction:column}" +
@@ -75,7 +74,6 @@
     '<form class="fm-chat-form"><input type="text" autocomplete="off" placeholder="' +
     t.placeholder +
     '"><button type="submit">' + t.send + "</button></form></div>" +
-    '<a class="fm-wa-btn" href="https://wa.me/8801913734526" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"><i class="fab fa-whatsapp"></i></a>' +
     '<button type="button" class="fm-chat-btn" aria-label="' + t.title + '"><i class="fas fa-comments"></i></button>';
   document.body.appendChild(wrap);
 
