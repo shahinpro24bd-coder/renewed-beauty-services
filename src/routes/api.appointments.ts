@@ -72,7 +72,7 @@ export const Route = createFileRoute("/api/appointments")({
           const blobs = await blobList();
           const items = await Promise.all(
             blobs.map(async (b) => {
-              try { const r = await fetch(b.url + "?t=" + Date.now()); return await r.json(); }
+              try { const r = await fetch(b.url, { headers: { authorization: `Bearer ${process.env["BLOB_READ_WRITE_TOKEN"]}` } }); return await r.json(); }
               catch { return null; }
             }),
           );
