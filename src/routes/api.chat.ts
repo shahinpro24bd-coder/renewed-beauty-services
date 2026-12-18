@@ -31,12 +31,15 @@ export const Route = createFileRoute("/api/chat")({
           };
           const q = String(data.q ?? "").slice(0, 1000).trim();
           if (!q) return json({ a: "", fallback: true });
+          const togetherKey = process.env["TOGETHER_API_KEY"];
+          const mistralKey = process.env["MISTRAL_API_KEY"];
+          const hfKey = process.env["HF_TOKEN"];
           const ghKey = process.env["GITHUB_MODELS_TOKEN"];
           const groqKey = process.env["GROQ_API_KEY"];
           const cerebrasKey = process.env["CEREBRAS_API_KEY"];
           const openrouterKey = process.env["OPENROUTER_API_KEY"];
           const key = process.env["GEMINI_API_KEY"];
-          if (!ghKey && !groqKey && !cerebrasKey && !openrouterKey && !key)
+          if (!togetherKey && !mistralKey && !hfKey && !ghKey && !groqKey && !cerebrasKey && !openrouterKey && !key)
             return json({ a: "", fallback: true });
           const hist = (data.history ?? [])
             .slice(-8)
@@ -51,6 +54,24 @@ User: ${q}
 HARD RULE: Reply ONLY in the exact language and script of the last user message.
 Assistant:`;
           const providers = [
+            togetherKey && {
+              url: "https://api.together.xyz/v1/chat/completions",
+              key: togetherKey,
+              model: "meta-llama/Llama-3.3-70B-Instruct-Turbo-Free",
+              ms: 20000,
+            },
+            mistralKey && {
+              url: "https://api.mistral.ai/v1/chat/completions",
+              key: mistralKey,
+              model: "mistral-small-latest",
+              ms: 20000,
+            },
+            hfKey && {
+              url: "https://router.huggingface.co/v1/chat/completions",
+              key: hfKey,
+              model: "meta-llama/Llama-3.3-70B-Instruct",
+              ms: 20000,
+            },
             ghKey && {
               url: "https://models.github.ai/inference/chat/completions",
               key: ghKey,
