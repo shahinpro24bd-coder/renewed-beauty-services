@@ -107,12 +107,6 @@ Assistant:`;
               model: "meta-llama/Llama-3.3-70B-Instruct",
               ms: 20000,
             },
-            ghKey && {
-              url: "https://models.github.ai/inference/chat/completions",
-              key: ghKey,
-              model: "meta/llama-3.3-70b-instruct",
-              ms: 25000,
-            },
             groqKey && {
               url: "https://api.groq.com/openai/v1/chat/completions",
               key: groqKey,
@@ -156,10 +150,10 @@ Assistant:`;
                   max_tokens: 320,
                 }),
               });
-              const ptxt = await pr.text(); let pj:any={}; try{pj=JSON.parse(ptxt)}catch{ return json({a:'',fallback:true,dbg:pr.status,err:ptxt.slice(0,200)}); } if (!pr.ok) return json({ a: "", fallback: true, dbg: pr.status, err: String(pj?.error?.message ?? pj?.message ?? "").slice(0,200) });
+              const ptxt = await pr.text(); let pj:any={}; try{pj=JSON.parse(ptxt)}catch{ continue; } if (!pr.ok) continue;
               const pa = pj?.choices?.[0]?.message?.content ?? "";
-              if (pa) return json({ a: pa, fallback: false }); return json({ a: "", fallback: true, dbg: "empty", keys: Object.keys(pj||{}), choice: JSON.stringify(pj?.choices?.[0]??null).slice(0,300) });
-            } catch (e:any) { return json({a:'',fallback:true,dbg:'fetcherr',err:String(e?.message??e).slice(0,200)}); }
+              if (pa) return json({ a: pa, fallback: false });
+            } catch {}
           }
           if (!key) return json({ a: "", fallback: true });
           const r = await fetch(
