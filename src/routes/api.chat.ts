@@ -31,6 +31,10 @@ export const Route = createFileRoute("/api/chat")({
           };
           const q = String(data.q ?? "").slice(0, 1000).trim();
           if (!q) return json({ a: "", fallback: true });
+          const sambaKey = process.env["SAMBANOVA_API_KEY"];
+          const deepinfraKey = process.env["DEEPINFRA_TOKEN"];
+          const fireworksKey = process.env["FIREWORKS_API_KEY"];
+          const novitaKey = process.env["NOVITA_API_KEY"];
           const togetherKey = process.env["TOGETHER_API_KEY"];
           const mistralKey = process.env["MISTRAL_API_KEY"];
           const hfKey = process.env["HF_TOKEN"];
@@ -39,7 +43,7 @@ export const Route = createFileRoute("/api/chat")({
           const cerebrasKey = process.env["CEREBRAS_API_KEY"];
           const openrouterKey = process.env["OPENROUTER_API_KEY"];
           const key = process.env["GEMINI_API_KEY"];
-          if (!togetherKey && !mistralKey && !hfKey && !ghKey && !groqKey && !cerebrasKey && !openrouterKey && !key)
+          if (!sambaKey && !deepinfraKey && !fireworksKey && !novitaKey && !togetherKey && !mistralKey && !hfKey && !ghKey && !groqKey && !cerebrasKey && !openrouterKey && !key)
             return json({ a: "", fallback: true });
           const hist = (data.history ?? [])
             .slice(-8)
@@ -54,6 +58,30 @@ User: ${q}
 HARD RULE: Reply ONLY in the exact language and script of the last user message.
 Assistant:`;
           const providers = [
+            sambaKey && {
+              url: "https://api.sambanova.ai/v1/chat/completions",
+              key: sambaKey,
+              model: "Meta-Llama-3.3-70B-Instruct",
+              ms: 20000,
+            },
+            deepinfraKey && {
+              url: "https://api.deepinfra.com/v1/openai/chat/completions",
+              key: deepinfraKey,
+              model: "meta-llama/Meta-Llama-3.1-70B-Instruct",
+              ms: 20000,
+            },
+            fireworksKey && {
+              url: "https://api.fireworks.ai/inference/v1/chat/completions",
+              key: fireworksKey,
+              model: "accounts/fireworks/models/llama-v3p3-70b-instruct",
+              ms: 20000,
+            },
+            novitaKey && {
+              url: "https://api.novita.ai/openai/chat/completions",
+              key: novitaKey,
+              model: "meta-llama/llama-3.3-70b-instruct",
+              ms: 20000,
+            },
             togetherKey && {
               url: "https://api.together.xyz/v1/chat/completions",
               key: togetherKey,
