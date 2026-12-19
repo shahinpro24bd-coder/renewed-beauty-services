@@ -14,7 +14,7 @@ async function blobPut(pathname: string, body: string) {
     headers: {
       authorization: `Bearer ${token}`,
       "x-api-version": "10",
-      "x-access": "private",
+      access: "private",
       "x-allow-overwrite": "1",
       "x-content-type": "application/json",
       "x-add-random-suffix": "0",
