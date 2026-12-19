@@ -9,7 +9,7 @@ const BLOB_API = "https://blob.vercel-storage.com";
 async function blobPut(pathname: string, body: string) {
   const token = process.env["BLOB_READ_WRITE_TOKEN"];
   if (!token) throw new Error("no blob token");
-  const r = await fetch(`${BLOB_API}/?pathname=${encodeURIComponent(pathname)}`, {
+  const r = await fetch(`${BLOB_API}/?pathname=${encodeURIComponent(pathname)}&access=private`, {
     method: "PUT",
     headers: {
       authorization: `Bearer ${token}`,
