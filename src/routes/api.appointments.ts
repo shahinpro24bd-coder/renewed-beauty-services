@@ -8,7 +8,7 @@ import { put, list, del } from "@vercel/blob";
 const BLOB_API = "https://blob.vercel-storage.com";
 
 async function blobPut(pathname: string, body: string) {
-  return put(pathname, body, { access: "private", contentType: "application/json", addRandomSuffix: false, allowOverwrite: true });
+  return put(pathname, body, { access: "private", contentType: "application/json", addRandomSuffix: false, allowOverwrite: true, cacheControlMaxAge: 0 });
 }
 
 async function blobList() {
