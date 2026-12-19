@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { put, list } from "@vercel/blob";
+import { put, list, del } from "@vercel/blob";
 
 /** Appointments booked by the AI chatbot, stored in Vercel Blob.
  *  POST: create (used by /api/chat server-side and direct form posts)
@@ -44,6 +44,37 @@ export const Route = createFileRoute("/api/appointments")({
         } catch (e:any) {
           return Response.json({ ok: false, error: String(e?.message ?? e).slice(0,300) }, { status: 500 });
         }
+      },
+      PATCH: async ({ request }) => {
+        const key = request.headers.get("x-admin-key") ?? "";
+        if (!process.env["APPOINTMENTS_ADMIN_KEY"] || key !== process.env["APPOINTMENTS_ADMIN_KEY"])
+          return Response.json({ ok: false }, { status: 401 });
+        try {
+          const d: any = await request.json();
+          const id = String(d.id ?? "").replace(/[^a-z0-9]/gi, "");
+          const status = ["pending","confirmed","done","cancelled"].includes(d.status) ? d.status : "pending";
+          const blobs = await blobList();
+          const b = blobs.find((x) => x.pathname === `appointments/${id}.json`);
+          if (!b) return Response.json({ ok: false }, { status: 404 });
+          const r = await fetch(b.url, { headers: { authorization: `Bearer ${process.env["BLOB_READ_WRITE_TOKEN"]}` } });
+          const rec = await r.json();
+          rec.status = status;
+          await blobPut(`appointments/${id}.json`, JSON.stringify(rec));
+          return Response.json({ ok: true });
+        } catch (e:any) { return Response.json({ ok: false, error: String(e?.message ?? e).slice(0,200) }, { status: 500 }); }
+      },
+      DELETE: async ({ request }) => {
+        const key = request.headers.get("x-admin-key") ?? "";
+        if (!process.env["APPOINTMENTS_ADMIN_KEY"] || key !== process.env["APPOINTMENTS_ADMIN_KEY"])
+          return Response.json({ ok: false }, { status: 401 });
+        try {
+          const d: any = await request.json();
+          const id = String(d.id ?? "").replace(/[^a-z0-9]/gi, "");
+          const blobs = await blobList();
+          const b = blobs.find((x) => x.pathname === `appointments/${id}.json`);
+          if (b) await del(b.url);
+          return Response.json({ ok: true });
+        } catch (e:any) { return Response.json({ ok: false, error: String(e?.message ?? e).slice(0,200) }, { status: 500 }); }
       },
       GET: async ({ request }) => {
         const key = request.headers.get("x-admin-key") ?? "";

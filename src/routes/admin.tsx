@@ -4,11 +4,11 @@ import { ExternalLink, ImagePlus, LogOut, RotateCcw, Save } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 const PAGES = [
-  { slug: "index", label: "Anasayfa" },
-  { slug: "about", label: "Hakkımda" },
-  { slug: "service", label: "Tedaviler" },
-  { slug: "appoinment", label: "Randevu" },
-  { slug: "contact", label: "İletişim" },
+  { slug: "index", label: "Home" },
+  { slug: "about", label: "About" },
+  { slug: "service", label: "Treatments" },
+  { slug: "appoinment", label: "Appointment" },
+  { slug: "contact", label: "Contact" },
 ] as const;
 
 const ADMIN_USER = "admin";
@@ -41,11 +41,11 @@ export const Route = createFileRoute("/admin")({
   ssr: false,
   head: () => ({
     meta: [
-      { title: "İçerik Yönetimi | Dr. Fatema Mirza" },
-      { name: "description", content: "Site metinlerini ve görsellerini düzenleyin." },
+      { title: "Admin Panel | Dr. Fatema Mirza" },
+      { name: "description", content: "Manage appointments and website content." },
       { name: "robots", content: "noindex, nofollow" },
-      { property: "og:title", content: "İçerik Yönetimi | Dr. Fatema Mirza" },
-      { property: "og:description", content: "Site metinlerini ve görsellerini düzenleyin." },
+      { property: "og:title", content: "Admin Panel | Dr. Fatema Mirza" },
+      { property: "og:description", content: "Manage appointments and website content." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -95,15 +95,15 @@ function LoginScreen({ onSuccess }: { onSuccess: () => void }) {
         onSubmit={(e) => {
           e.preventDefault();
           if (user.trim() === ADMIN_USER && password === ADMIN_PASSWORD) onSuccess();
-          else setError("Kullanıcı adı veya şifre hatalı.");
+          else setError("Username veya şifre hatalı.");
         }}
         className="w-full max-w-sm rounded-xl border border-border bg-card p-6 shadow-sm"
       >
-        <h1 className="text-lg font-semibold text-card-foreground">İçerik Yönetimi</h1>
-        <p className="mt-1 text-sm text-muted-foreground">Devam etmek için giriş yapın.</p>
+        <h1 className="text-lg font-semibold text-card-foreground">Admin Panel</h1>
+        <p className="mt-1 text-sm text-muted-foreground">Sign in to continue.</p>
 
         <label className="mt-5 block text-xs font-medium text-muted-foreground">
-          Kullanıcı adı
+          Username
           <input
             value={user}
             onChange={(e) => setUser(e.target.value)}
@@ -112,7 +112,7 @@ function LoginScreen({ onSuccess }: { onSuccess: () => void }) {
           />
         </label>
         <label className="mt-3 block text-xs font-medium text-muted-foreground">
-          Şifre
+          Password
           <input
             type="password"
             value={password}
@@ -125,7 +125,7 @@ function LoginScreen({ onSuccess }: { onSuccess: () => void }) {
         {error ? <p className="mt-3 text-xs text-destructive">{error}</p> : null}
 
         <Button type="submit" className="mt-5 w-full">
-          Giriş yap
+          Sign in
         </Button>
       </form>
     </div>
@@ -136,23 +136,50 @@ function LoginScreen({ onSuccess }: { onSuccess: () => void }) {
 function AppointmentsPanel({ onClose }: { onClose: () => void }) {
   const [items, setItems] = useState<any[]>([]);
   const [msg, setMsg] = useState("Loading...");
-  useEffect(() => {
+  const [q, setQ] = useState("");
+  const load = useCallback(() => {
+    setMsg("Loading...");
     fetch("/api/appointments", { headers: { "x-admin-key": APPT_KEY } })
       .then((r) => r.json())
       .then((j) => { setItems(j.appointments ?? []); setMsg(j.ok ? "" : "Load failed"); })
       .catch(() => setMsg("Load failed"));
   }, []);
+  useEffect(load, [load]);
+  async function setStatus(id: string, status: string) {
+    await fetch("/api/appointments", { method: "PATCH", headers: { "Content-Type": "application/json", "x-admin-key": APPT_KEY }, body: JSON.stringify({ id, status }) });
+    load();
+  }
+  async function remove(id: string) {
+    if (!window.confirm("Delete this appointment?")) return;
+    await fetch("/api/appointments", { method: "DELETE", headers: { "Content-Type": "application/json", "x-admin-key": APPT_KEY }, body: JSON.stringify({ id }) });
+    load();
+  }
+  function exportCsv() {
+    const rows = [["Name","Phone","Chamber","Day","Problem","Status","Created"], ...items.map((a) => [a.name,a.phone,a.chamber,a.day,a.problem,a.status,a.createdAt])];
+    const csv = rows.map((r) => r.map((c) => '"' + String(c ?? "").replace(/"/g, '""') + '"').join(",")).join("\n");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+    a.download = "appointments.csv"; a.click();
+  }
+  const shown = items.filter((a) => JSON.stringify(a).toLowerCase().includes(q.toLowerCase()));
+  const counts = ["pending","confirmed","done","cancelled"].map((st) => st + ": " + items.filter((a) => a.status === st).length).join("  ·  ");
   return (
     <div className="fixed inset-0 z-50 overflow-auto bg-muted p-4">
       <div className="mx-auto max-w-4xl rounded-xl border border-border bg-card p-5 shadow-sm">
-        <div className="mb-4 flex items-center justify-between">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-lg font-semibold">Appointments ({items.length})</h2>
-          <Button type="button" variant="ghost" size="sm" onClick={onClose}>Close</Button>
+          <div className="flex gap-2">
+            <Button type="button" variant="secondary" size="sm" onClick={load}>Refresh</Button>
+            <Button type="button" variant="secondary" size="sm" onClick={exportCsv}>Export CSV</Button>
+            <Button type="button" variant="ghost" size="sm" onClick={onClose}>Close</Button>
+          </div>
         </div>
+        <p className="mb-3 text-xs text-muted-foreground">{counts}</p>
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name, phone, chamber..." className="mb-4 w-full rounded-md border border-input bg-background px-3 py-2 text-sm" />
         {msg ? <p className="text-sm text-muted-foreground">{msg}</p> : null}
-        {!msg && !items.length ? <p className="text-sm text-muted-foreground">No appointments yet. AI chatbot bookings will appear here.</p> : null}
+        {!msg && !shown.length ? <p className="text-sm text-muted-foreground">No appointments found. AI chatbot bookings will appear here.</p> : null}
         <div className="space-y-3">
-          {items.map((a) => (
+          {shown.map((a) => (
             <div key={a.id} className="rounded-lg border border-border p-4 text-sm">
               <div className="flex flex-wrap items-center gap-2">
                 <strong>{a.name}</strong>
@@ -164,6 +191,12 @@ function AppointmentsPanel({ onClose }: { onClose: () => void }) {
                 {a.chamber ? <div>Chamber: {a.chamber}</div> : null}
                 {a.day ? <div>Day: {a.day}</div> : null}
                 {a.problem ? <div>Problem: {a.problem}</div> : null}
+              </div>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {["pending","confirmed","done","cancelled"].map((st) => (
+                  <Button key={st} type="button" size="sm" variant={a.status === st ? "default" : "secondary"} onClick={() => setStatus(a.id, st)}>{st}</Button>
+                ))}
+                <Button type="button" size="sm" variant="ghost" onClick={() => remove(a.id)}>Delete</Button>
               </div>
             </div>
           ))}
@@ -177,7 +210,7 @@ function Editor({ onSignOut }: { onSignOut: () => void }) {
   const frameRef = useRef<HTMLIFrameElement>(null);
   const [page, setPage] = useState<string>("index");
   const [showAppts, setShowAppts] = useState(false);
-  const [lang, setLang] = useState<string>("tr");
+  const [lang, setLang] = useState<string>("en");
   const [dirty, setDirty] = useState<Record<string, string>>({});
   const [status, setStatus] = useState<Status>({ tone: "idle", message: "" });
   const [images, setImages] = useState<{ slot: string; url: string }[]>([]);
@@ -188,19 +221,19 @@ function Editor({ onSignOut }: { onSignOut: () => void }) {
   const frameSrc = `/${page}.html?edit=1&lang=${lang}`;
 
   const saveImage = useCallback(async (slot: string, file: File) => {
-    setStatus({ tone: "busy", message: "Görsel kaydediliyor…" });
+    setStatus({ tone: "busy", message: "Saving image…" });
     if (file.size > 1_500_000) {
-      setStatus({ tone: "error", message: "Görsel çok büyük (en fazla 1.5 MB)." });
+      setStatus({ tone: "error", message: "Image too large (max 1.5 MB)." });
       return;
     }
     const dataUrl = await new Promise<string>((resolve, reject) => {
       const reader = new FileReader();
       reader.onload = () => resolve(String(reader.result));
-      reader.onerror = () => reject(new Error("Dosya okunamadı."));
+      reader.onerror = () => reject(new Error("Could not read file."));
       reader.readAsDataURL(file);
     }).catch(() => "");
     if (!dataUrl) {
-      setStatus({ tone: "error", message: "Görsel okunamadı." });
+      setStatus({ tone: "error", message: "Could not read image." });
       return;
     }
     try {
@@ -211,9 +244,9 @@ function Editor({ onSignOut }: { onSignOut: () => void }) {
         { source: "cms-admin", type: "image-saved", slot, url: dataUrl },
         "*",
       );
-      setStatus({ tone: "ok", message: "Görsel bu tarayıcıda güncellendi." });
+      setStatus({ tone: "ok", message: "Image updated in this browser." });
     } catch {
-      setStatus({ tone: "error", message: "Tarayıcı deposu dolu, görsel kaydedilemedi." });
+      setStatus({ tone: "error", message: "Browser storage full, image not saved." });
     }
   }, []);
 
@@ -248,22 +281,22 @@ function Editor({ onSignOut }: { onSignOut: () => void }) {
       current.langs[lang] = forLang;
       writeContent(current);
       setDirty({});
-      setStatus({ tone: "ok", message: "Değişiklikler bu tarayıcıda kaydedildi." });
+      setStatus({ tone: "ok", message: "Changes saved in this browser." });
     } catch {
-      setStatus({ tone: "error", message: "Kaydedilemedi." });
+      setStatus({ tone: "error", message: "Could not save." });
     }
   }
 
   function handleReset() {
-    if (!window.confirm("Bu tarayıcıdaki tüm değişiklikler silinsin mi?")) return;
+    if (!window.confirm("Delete all changes in this browser?")) return;
     window.localStorage.removeItem(CONTENT_KEY);
     setDirty({});
-    setStatus({ tone: "ok", message: "Orijinal içerik geri yüklendi." });
+    setStatus({ tone: "ok", message: "Original content restored." });
     frameRef.current?.contentWindow?.location.reload();
   }
 
   function switchTo(next: { page?: string; lang?: string }) {
-    if (dirtyCount && !window.confirm("Kaydedilmemiş değişiklikler var. Devam edilsin mi?")) return;
+    if (dirtyCount && !window.confirm("Unsaved changes. Continue?")) return;
     setDirty({});
     if (next.page) setPage(next.page);
     if (next.lang) setLang(next.lang);
@@ -273,11 +306,11 @@ function Editor({ onSignOut }: { onSignOut: () => void }) {
     <div className="flex h-dvh min-h-0 flex-col bg-muted">
       <header className="grid shrink-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b border-border bg-card px-3 py-3 sm:px-4 lg:flex lg:flex-wrap">
         <div className="flex min-w-0 items-center gap-3">
-          <span className="shrink-0 text-sm font-semibold text-card-foreground">İçerik Yönetimi</span>
+          <span className="shrink-0 text-sm font-semibold text-card-foreground">Admin Panel</span>
           <Button type="button" size="sm" onClick={() => setShowAppts(true)}>Appointments</Button>
           {showAppts ? <AppointmentsPanel onClose={() => setShowAppts(false)} /> : null}
           <select
-            aria-label="Düzenlenecek sayfa"
+            aria-label="Page to edit"
             value={page}
             onChange={(e) => switchTo({ page: e.target.value })}
             className="min-w-0 max-w-48 rounded-md border border-input bg-background px-2 py-1.5 text-sm text-foreground"
@@ -314,8 +347,7 @@ function Editor({ onSignOut }: { onSignOut: () => void }) {
         </div>
 
         <span className="col-span-2 min-w-0 text-xs text-muted-foreground lg:col-auto">
-          Çerçeveli metni yerinde düzenleyin; görsele tıklayıp değiştirin. Değişiklikler bu
-          tarayıcıda saklanır.
+          Edit framed text in place; click an image to change it. Changes are stored in this browser.
         </span>
 
         <div className="col-span-2 flex min-w-0 flex-wrap items-center justify-end gap-2 lg:col-auto lg:ml-auto">
@@ -336,11 +368,11 @@ function Editor({ onSignOut }: { onSignOut: () => void }) {
             size="sm"
           >
             <Save aria-hidden="true" />
-            Kaydet{dirtyCount ? ` (${dirtyCount})` : ""}
+            Save{dirtyCount ? ` (${dirtyCount})` : ""}
           </Button>
           <Button type="button" onClick={handleReset} variant="ghost" size="sm">
             <RotateCcw aria-hidden="true" />
-            Sıfırla
+            Reset
           </Button>
           <a
             href={`/${page}.html`}
@@ -349,7 +381,7 @@ function Editor({ onSignOut }: { onSignOut: () => void }) {
             className="inline-flex h-8 items-center gap-1.5 rounded-md px-2 text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground"
           >
             <ExternalLink className="size-4" aria-hidden="true" />
-            Siteyi gör
+            View site
           </a>
           <Button
             type="button"
@@ -359,7 +391,7 @@ function Editor({ onSignOut }: { onSignOut: () => void }) {
             className="text-muted-foreground"
           >
             <LogOut aria-hidden="true" />
-            Çıkış
+            Sign out
           </Button>
         </div>
       </header>
@@ -369,15 +401,15 @@ function Editor({ onSignOut }: { onSignOut: () => void }) {
           ref={frameRef}
           key={frameSrc}
           src={frameSrc}
-          title="Site önizleme"
+          title="Site preview"
           className="min-h-0 min-w-0 flex-1 border-0 bg-background"
         />
         <aside className="hidden w-64 shrink-0 overflow-y-auto border-l border-border bg-card p-3 md:block">
           <h2 className="mb-2 text-sm font-semibold text-card-foreground">
-            Görseller ({images.length})
+            Images ({images.length})
           </h2>
           <p className="mb-3 text-xs text-muted-foreground">
-            Değiştirmek istediğiniz görselde "Değiştir"e basın.
+            Press Change on an image to replace it.
           </p>
           <ul className="space-y-3">
             {images.map((img) => (
@@ -391,7 +423,7 @@ function Editor({ onSignOut }: { onSignOut: () => void }) {
                     )
                   }
                   className="block w-full"
-                  title="Sayfada göster"
+                  title="Show on page"
                 >
                   <img src={img.url} alt={img.slot} className="h-24 w-full rounded object-cover" />
                 </button>
@@ -407,7 +439,7 @@ function Editor({ onSignOut }: { onSignOut: () => void }) {
                   }}
                 >
                   <ImagePlus aria-hidden="true" />
-                  Değiştir
+                  Change
                 </Button>
               </li>
             ))}
