@@ -9,11 +9,13 @@ const BLOB_API = "https://blob.vercel-storage.com";
 async function blobPut(pathname: string, body: string) {
   const token = process.env["BLOB_READ_WRITE_TOKEN"];
   if (!token) throw new Error("no blob token");
-  const r = await fetch(`${BLOB_API}/${pathname}`, {
+  const r = await fetch(`${BLOB_API}/?pathname=${encodeURIComponent(pathname)}`, {
     method: "PUT",
     headers: {
       authorization: `Bearer ${token}`,
-      "x-api-version": "7",
+      "x-api-version": "10",
+      access: "private",
+      "x-allow-overwrite": "1",
       "x-content-type": "application/json",
       "x-add-random-suffix": "0",
       "x-cache-control-max-age": "0",
@@ -28,7 +30,7 @@ async function blobList() {
   const token = process.env["BLOB_READ_WRITE_TOKEN"];
   if (!token) throw new Error("no blob token");
   const r = await fetch(`${BLOB_API}/?prefix=appointments/&limit=200`, {
-    headers: { authorization: `Bearer ${token}`, "x-api-version": "7" },
+    headers: { authorization: `Bearer ${token}`, "x-api-version": "10" },
   });
   if (!r.ok) throw new Error("blob list " + r.status);
   const j: any = await r.json();
