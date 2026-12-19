@@ -22,7 +22,7 @@ async function blobPut(pathname: string, body: string) {
     },
     body,
   });
-  if (!r.ok) throw new Error("blob put " + r.status);
+  if (!r.ok) throw new Error("blob put " + r.status + " " + (await r.text()).slice(0,300));
   return r.json();
 }
 
@@ -62,8 +62,8 @@ export const Route = createFileRoute("/api/appointments")({
             source: String(d.source ?? "chatbot").slice(0, 40),
           });
           return Response.json({ ok: true, id: record.id });
-        } catch {
-          return Response.json({ ok: false }, { status: 500 });
+        } catch (e:any) {
+          return Response.json({ ok: false, error: String(e?.message ?? e).slice(0,300) }, { status: 500 });
         }
       },
       GET: async ({ request }) => {
