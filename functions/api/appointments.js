@@ -8,7 +8,4 @@ async function proxy(request) {
   if (!r.ok) return new Response(JSON.stringify({ ok: false, upstream: r.status, keyLen: key.length, body: text.slice(0,120) }), { status: r.status, headers: { "Content-Type": "application/json" } });
   return new Response(text, { status: r.status, headers: { "Content-Type": "application/json" } });
 }
-export const onRequestGet = ({ request }) => proxy(request);
-export const onRequestPost = ({ request }) => proxy(request);
-export const onRequestPatch = ({ request }) => proxy(request);
-export const onRequestDelete = ({ request }) => proxy(request);
+export const onRequest = ({ request }) => proxy(request);
