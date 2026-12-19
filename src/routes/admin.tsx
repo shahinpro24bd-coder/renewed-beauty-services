@@ -139,19 +139,19 @@ function AppointmentsPanel({ onClose }: { onClose: () => void }) {
   const [q, setQ] = useState("");
   const load = useCallback(() => {
     setMsg("Loading...");
-    fetch("/api/appointments", { headers: { "x-admin-key": APPT_KEY } })
+    fetch("/api/appointments", { headers: { "x-admin-key": APPT_KEY, Authorization: "Bearer " + APPT_KEY } })
       .then((r) => r.json())
       .then((j) => { setItems(j.appointments ?? []); setMsg(j.ok ? "" : "Load failed"); })
       .catch(() => setMsg("Load failed"));
   }, []);
   useEffect(load, [load]);
   async function setStatus(id: string, status: string) {
-    await fetch("/api/appointments", { method: "PATCH", headers: { "Content-Type": "application/json", "x-admin-key": APPT_KEY }, body: JSON.stringify({ id, status }) });
+    await fetch("/api/appointments", { method: "PATCH", headers: { "Content-Type": "application/json", "x-admin-key": APPT_KEY, Authorization: "Bearer " + APPT_KEY }, body: JSON.stringify({ id, status }) });
     load();
   }
   async function remove(id: string) {
     if (!window.confirm("Delete this appointment?")) return;
-    await fetch("/api/appointments", { method: "DELETE", headers: { "Content-Type": "application/json", "x-admin-key": APPT_KEY }, body: JSON.stringify({ id }) });
+    await fetch("/api/appointments", { method: "DELETE", headers: { "Content-Type": "application/json", "x-admin-key": APPT_KEY, Authorization: "Bearer " + APPT_KEY }, body: JSON.stringify({ id }) });
     load();
   }
   function exportCsv() {
