@@ -23,9 +23,11 @@ export async function saveAppointment(a: Record<string, string>) {
   return record;
 }
 
+const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "Content-Type, x-admin-key, Authorization", "Access-Control-Allow-Methods": "GET, POST, PATCH, DELETE, OPTIONS" };
 export const Route = createFileRoute("/api/appointments")({
   server: {
     handlers: {
+      OPTIONS: async () => new Response(null, { status: 204, headers: CORS }),
       POST: async ({ request }) => {
         try {
           const d: any = await request.json();
@@ -40,7 +42,7 @@ export const Route = createFileRoute("/api/appointments")({
             problem: String(d.problem ?? "").slice(0, 500),
             source: String(d.source ?? "chatbot").slice(0, 40),
           });
-          return Response.json({ ok: true, id: record.id });
+          return Response.json({ ok: true, id: record.id }, { headers: CORS });
         } catch (e:any) {
           return Response.json({ ok: false, error: String(e?.message ?? e).slice(0,300) }, { status: 500 });
         }
@@ -60,7 +62,7 @@ export const Route = createFileRoute("/api/appointments")({
           const rec = await r.json();
           rec.status = status;
           await blobPut(`appointments/${id}.json`, JSON.stringify(rec));
-          return Response.json({ ok: true });
+          return Response.json({ ok: true }, { headers: CORS });
         } catch (e:any) { return Response.json({ ok: false, error: String(e?.message ?? e).slice(0,200) }, { status: 500 }); }
       },
       DELETE: async ({ request }) => {
@@ -73,7 +75,7 @@ export const Route = createFileRoute("/api/appointments")({
           const blobs = await blobList();
           const b = blobs.find((x) => x.pathname === `appointments/${id}.json`);
           if (b) await del(b.url);
-          return Response.json({ ok: true });
+          return Response.json({ ok: true }, { headers: CORS });
         } catch (e:any) { return Response.json({ ok: false, error: String(e?.message ?? e).slice(0,200) }, { status: 500 }); }
       },
       GET: async ({ request }) => {
@@ -90,7 +92,7 @@ export const Route = createFileRoute("/api/appointments")({
           );
           const list = items.filter(Boolean).sort((x: any, y: any) =>
             String(y.createdAt).localeCompare(String(x.createdAt)));
-          return Response.json({ ok: true, appointments: list });
+          return Response.json({ ok: true, appointments: list }, { headers: CORS });
         } catch {
           return Response.json({ ok: false, appointments: [] }, { status: 500 });
         }
