@@ -2184,3 +2184,6 @@ html[lang="bn"] .hero-reference-word {
 .chamber-info p i{color:#b08a2e;margin-right:8px}
 .chamber-btn{margin-top:22px;display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:13px 20px;border-radius:999px;background:linear-gradient(145deg,#c9a227,#a9871d);color:#fff!important;text-decoration:none;font-weight:700}
 @media(max-width:992px){.chambers-grid{grid-template-columns:1fr;max-width:560px}.chamber-card h3{min-height:0}}
+.chambers-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+.chamber-card{height:100%!important}
+@media(max-width:992px){.chambers-grid{grid-template-columns:1fr!important}}
