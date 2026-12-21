@@ -309,20 +309,20 @@ function Editor({ onSignOut }: { onSignOut: () => void }) {
 
   return (
     <div className="flex h-dvh min-h-0 flex-col bg-muted"><style>{`
-header{position:sticky;top:0;z-index:2000;display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;padding:.7rem 1rem!important;background:oklch(0.25 0.10 261)!important;color:#f8f9fa!important;box-shadow:0 6px 20px rgba(0,0,0,.25);border:0!important}
+header{position:sticky;top:0;z-index:2000;display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;padding:.7rem 1rem!important;background:#16263f!important;color:#f8f9fa!important;box-shadow:0 6px 20px rgba(0,0,0,.25);border:0!important}
 header span{color:#f8f9fa!important}header .text-sm.font-semibold{font-size:16px;font-weight:400}
 header button{background:transparent!important;color:#f8f9fa!important;border:1px solid #f8f9fa!important;border-radius:6px!important;padding:4px 10px!important;font-size:14px}
 header button:hover{background:#f8f9fa!important;color:#212529!important}
 header button:disabled{opacity:.5}
 header select{background:#fff!important;border-radius:6px!important;padding:4px 10px!important;color:#212529!important;border:1px solid #dee2e6!important;font-size:14px}
-header a{color:#f8f9fa!important;border:1px solid #f8f9fa;border-radius:6px;padding:4px 10px;font-size:14px;text-decoration:none}
+header a{color:#f8f9fa!important;border:1px solid rgba(243,210,122,.6);border-radius:6px;padding:4px 10px;font-size:14px;text-decoration:none}
 aside{display:none!important}
-header .save-btn{background:oklch(0.43 0.15 260)!important;border-color:oklch(0.43 0.15 260)!important;color:#fff!important;padding:4px 24px!important}
-header .save-btn:hover{background:oklch(0.38 0.15 260)!important;color:#fff!important}
+header .save-btn{background:#c9a227!important;border-color:#c9a227!important;color:#16263f!important;font-weight:700;padding:4px 24px!important}
+header .save-btn:hover{background:#b08a2e!important;color:#fff!important}
 .cms-title{margin-right:auto;display:flex;flex-direction:column;line-height:1.2}
 .cms-title small{opacity:.65;font-size:.75rem}
 `}</style>
-      <header className="grid shrink-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b border-border bg-card px-3 py-3 sm:px-4 lg:flex lg:flex-wrap">
+      <header className="cms-toolbar">
         <div className="flex min-w-0 items-center gap-3">
           <div className="cms-title"><span>Editing: <strong>{PAGES.find((p) => p.slug === page)?.label}</strong></span><small>Click any text to type · click any photo to replace it</small></div>
           <Button type="button" size="sm" onClick={() => setShowAppts(true)}>Appointments</Button>
