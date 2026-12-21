@@ -2171,3 +2171,16 @@ html[lang="bn"] .hero-reference-word {
 /* booking deploy trigger */
 
 /* cf env deploy */
+
+/* Consultation hours — organised desktop layout */
+.chambers-section{padding:90px 24px;background:linear-gradient(180deg,#f8f7f3,#fffdf7)}
+.chambers-title{max-width:760px;margin:0 auto 44px;text-align:center}
+.chambers-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px;max-width:1180px;margin:0 auto;align-items:stretch}
+.chamber-card{display:flex;flex-direction:column;height:100%;padding:34px 30px 28px;border-radius:22px;background:#fff;border:1px solid #eadfbc;box-shadow:0 18px 44px rgba(15,28,51,.08);text-align:left}
+.chamber-card .chamber-icon{width:58px;height:58px;border-radius:16px;display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,#16263f,#0f1c33);color:#f3d27a;font-size:24px;margin-bottom:20px}
+.chamber-card h3{font-size:21px;line-height:1.35;min-height:58px;margin:0 0 18px;color:#16263f}
+.chamber-info{display:flex;flex-direction:column;gap:16px;flex:1}
+.chamber-info p{margin:0;padding:14px 16px;border-radius:14px;background:#fbf7ec;border:1px solid #f0e4bd;color:#26324a;line-height:1.65;font-size:14.5px}
+.chamber-info p i{color:#b08a2e;margin-right:8px}
+.chamber-btn{margin-top:22px;display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:13px 20px;border-radius:999px;background:linear-gradient(145deg,#c9a227,#a9871d);color:#fff!important;text-decoration:none;font-weight:700}
+@media(max-width:992px){.chambers-grid{grid-template-columns:1fr;max-width:560px}.chamber-card h3{min-height:0}}
