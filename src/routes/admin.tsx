@@ -317,10 +317,14 @@ header button:disabled{opacity:.5}
 header select{background:#fff!important;border-radius:6px!important;padding:4px 10px!important;color:#212529!important;border:1px solid #dee2e6!important;font-size:14px}
 header a{color:#f8f9fa!important;border:1px solid #f8f9fa;border-radius:6px;padding:4px 10px;font-size:14px;text-decoration:none}
 aside{display:none!important}
+header .save-btn{background:oklch(0.43 0.15 260)!important;border-color:oklch(0.43 0.15 260)!important;color:#fff!important;padding:4px 24px!important}
+header .save-btn:hover{background:oklch(0.38 0.15 260)!important;color:#fff!important}
+.cms-title{margin-right:auto;display:flex;flex-direction:column;line-height:1.2}
+.cms-title small{opacity:.65;font-size:.75rem}
 `}</style>
       <header className="grid shrink-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b border-border bg-card px-3 py-3 sm:px-4 lg:flex lg:flex-wrap">
         <div className="flex min-w-0 items-center gap-3">
-          <span className="shrink-0 text-sm font-semibold text-card-foreground">Editing:</span>
+          <div className="cms-title"><span>Editing: <strong>{PAGES.find((p) => p.slug === page)?.label}</strong></span><small>Click any text to type · click any photo to replace it</small></div>
           <Button type="button" size="sm" onClick={() => setShowAppts(true)}>Appointments</Button>
           {showAppts ? <AppointmentsPanel onClose={() => setShowAppts(false)} /> : null}
           <select
@@ -357,9 +361,6 @@ aside{display:none!important}
           ))}
         </div>
 
-        <span className="col-span-2 min-w-0 text-xs text-muted-foreground lg:col-auto">
-          Click any text to type · click any photo to replace it
-        </span>
 
         <div className="col-span-2 flex min-w-0 flex-wrap items-center justify-end gap-2 lg:col-auto lg:ml-auto">
           {status.message ? (
@@ -374,16 +375,15 @@ aside{display:none!important}
           ) : null}
           <Button
             type="button"
+            className="save-btn"
             onClick={handleSave}
             disabled={!dirtyCount || status.tone === "busy"}
             size="sm"
           >
-            <Save aria-hidden="true" />
-            Save{dirtyCount ? ` (${dirtyCount})` : ""}
+{status.tone === "busy" ? "Saving…" : dirtyCount ? `Save changes • (${dirtyCount})` : "Saved"}
           </Button>
           <Button type="button" onClick={handleReset} variant="ghost" size="sm">
-            <RotateCcw aria-hidden="true" />
-            Reset
+Discard
           </Button>
           <a
             href={`/${page}.html`}
@@ -391,8 +391,7 @@ aside{display:none!important}
             rel="noreferrer"
             className="inline-flex h-8 items-center gap-1.5 rounded-md px-2 text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground"
           >
-            <ExternalLink className="size-4" aria-hidden="true" />
-            View site
+View live
           </a>
           <Button
             type="button"
@@ -401,8 +400,7 @@ aside{display:none!important}
             size="sm"
             className="text-muted-foreground"
           >
-            <LogOut aria-hidden="true" />
-            Sign out
+Sign out
           </Button>
         </div>
       </header>
