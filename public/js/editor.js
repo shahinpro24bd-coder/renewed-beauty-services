@@ -177,3 +177,35 @@
   send({ type: "ready" });
   send({ type: "images", images: collectImages() });
 })();
+/* Everything editable: remaining text, links, any image */
+(function(){
+ if(!window.__SITE_EDIT__)return;
+ function hash(s){var h1=0x811c9dc5,h2=0x01000193;s=s.replace(/\s+/g," ").trim();for(var i=0;i<s.length;i++){var c=s.charCodeAt(i);h1^=c;h1=Math.imul(h1,0x01000193)>>>0;h2=(Math.imul(h2^c,0x85ebca6b)+i)>>>0}return "t_"+(h1.toString(36)+h2.toString(36)).padStart(13,"0")}
+ function send(m){window.parent.postMessage(Object.assign({source:"cms-editor"},m),"*")}
+ var walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:function(n){
+   if(!n.nodeValue.trim())return NodeFilter.FILTER_REJECT;
+   var p=n.parentElement;if(!p||p.closest("script,style,.cms-inline-text,[data-ck]"))return NodeFilter.FILTER_REJECT;
+   return NodeFilter.FILTER_ACCEPT}});
+ var nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
+ nodes.forEach(function(node){
+   var key=hash(node.nodeValue),span=document.createElement("span");
+   span.className="cms-inline-text";span.contentEditable="plaintext-only";span.textContent=node.nodeValue.trim();
+   node.parentNode.replaceChild(span,node);
+   span.addEventListener("input",function(){send({type:"text",key:key,value:span.textContent||""})});
+ });
+ document.querySelectorAll("a[href]").forEach(function(a){
+   a.title="Double-click to edit link";
+   a.addEventListener("dblclick",function(e){e.preventDefault();e.stopPropagation();
+     var old=a.getAttribute("href"),v=prompt("Edit link URL:",old);
+     if(v&&v!==old){a.setAttribute("href",v);send({type:"text",key:"link:"+old,value:v})}});
+ });
+ document.querySelectorAll("img:not([data-ik])").forEach(function(img){
+   img.style.cursor="pointer";img.title="Click to change image";
+   img.addEventListener("click",function(e){e.preventDefault();e.stopPropagation();
+     var input=document.createElement("input");input.type="file";input.accept="image/*";
+     input.onchange=function(){var f=input.files[0];if(!f)return;
+       var slot=(img.getAttribute("src")||"image").split("/").pop().replace(/\.[a-z0-9]+$/i,"").toLowerCase().replace(/[^a-z0-9]+/g,"-");
+       send({type:"image",slot:slot,file:f})};
+     input.click()});
+ });
+})();
