@@ -2172,3 +2172,9 @@ html[lang="bn"] .hero-reference-word {
 
 /* cf env deploy */
 
+
+/* Consultation hours: alignment only, design unchanged */
+.chambers-grid{align-items:stretch!important}
+.chamber-card{height:100%!important;display:flex!important;flex-direction:column!important}
+.chamber-info{flex:1!important}
+.chamber-btn{margin-top:auto!important}
