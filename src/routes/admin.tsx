@@ -309,21 +309,20 @@ function Editor({ onSignOut }: { onSignOut: () => void }) {
 
   return (
     <div className="flex h-dvh min-h-0 flex-col bg-muted"><style>{`
-header{background:linear-gradient(135deg,#0f1c33,#16263f)!important;border-bottom:2px solid #c9a227!important;color:#fff!important;padding:14px 20px!important;box-shadow:0 10px 30px rgba(15,28,51,.25)}
-header span{color:#e8e2d0!important}header .text-sm.font-semibold{color:#f3d27a!important;font-size:17px;letter-spacing:.4px}
-header button{background:rgba(255,255,255,.08)!important;color:#fff!important;border:1px solid rgba(243,210,122,.35)!important;border-radius:999px!important;padding:8px 16px!important;font-weight:600}
-header button:hover{background:#c9a227!important;color:#0f1c33!important}
-header select{background:#fff!important;border-radius:999px!important;padding:8px 14px!important;font-weight:600;color:#16263f!important;border:0!important}
-header a{color:#f3d27a!important;font-weight:600}
-aside{background:#fbf7ec!important;border-left:1px solid #eadfbc!important;padding:20px!important;width:300px!important}
-aside li{background:#fff;border:1px solid #eadfbc!important;border-radius:16px!important;padding:12px!important;box-shadow:0 8px 24px rgba(15,28,51,.06)}
-aside img{border-radius:12px!important;height:120px!important}
-aside button{background:#16263f!important;color:#f3d27a!important;border-radius:999px!important;font-weight:700}
-iframe{background:#fff}
+header{background:#212529!important;color:#fff!important;border:0!important;padding:16px 24px!important;box-shadow:none}
+header span{color:#dee2e6!important}header .text-sm.font-semibold{color:#fff!important;font-size:20px;font-weight:700}
+header button{background:transparent!important;color:#fff!important;border:1px solid #f8f9fa!important;border-radius:6px!important;padding:6px 14px!important;font-weight:400}
+header button:hover{background:#f8f9fa!important;color:#212529!important}
+header select{background:#fff!important;border-radius:6px!important;padding:6px 12px!important;color:#212529!important;border:1px solid #dee2e6!important}
+header a{color:#fff!important;border:1px solid #f8f9fa;border-radius:6px;padding:6px 14px}
+aside{background:#f8f9fa!important;border-left:1px solid #dee2e6!important;padding:24px!important;width:300px!important}
+aside li{background:#fff;border:0!important;border-radius:0!important;padding:16px!important;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+aside img{border-radius:0!important;height:120px!important}
+aside button{background:transparent!important;color:#0d6efd!important;border:1px solid #0d6efd!important;border-radius:6px!important;font-weight:400;width:100%}
 `}</style>
       <header className="grid shrink-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b border-border bg-card px-3 py-3 sm:px-4 lg:flex lg:flex-wrap">
         <div className="flex min-w-0 items-center gap-3">
-          <span className="shrink-0 text-sm font-semibold text-card-foreground">Admin Panel</span>
+          <span className="shrink-0 text-sm font-semibold text-card-foreground">Dr. Fatema Mirza <span style={{color:"#c9a227"}}>Admin</span></span>
           <Button type="button" size="sm" onClick={() => setShowAppts(true)}>Appointments</Button>
           {showAppts ? <AppointmentsPanel onClose={() => setShowAppts(false)} /> : null}
           <select
