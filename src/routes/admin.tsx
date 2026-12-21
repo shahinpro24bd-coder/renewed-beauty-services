@@ -309,20 +309,18 @@ function Editor({ onSignOut }: { onSignOut: () => void }) {
 
   return (
     <div className="flex h-dvh min-h-0 flex-col bg-muted"><style>{`
-header{background:#212529!important;color:#fff!important;border:0!important;padding:16px 24px!important;box-shadow:none}
-header span{color:#dee2e6!important}header .text-sm.font-semibold{color:#fff!important;font-size:20px;font-weight:700}
-header button{background:transparent!important;color:#fff!important;border:1px solid #f8f9fa!important;border-radius:6px!important;padding:6px 14px!important;font-weight:400}
+header{position:sticky;top:0;z-index:2000;display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;padding:.7rem 1rem!important;background:oklch(0.25 0.10 261)!important;color:#f8f9fa!important;box-shadow:0 6px 20px rgba(0,0,0,.25);border:0!important}
+header span{color:#f8f9fa!important}header .text-sm.font-semibold{font-size:16px;font-weight:400}
+header button{background:transparent!important;color:#f8f9fa!important;border:1px solid #f8f9fa!important;border-radius:6px!important;padding:4px 10px!important;font-size:14px}
 header button:hover{background:#f8f9fa!important;color:#212529!important}
-header select{background:#fff!important;border-radius:6px!important;padding:6px 12px!important;color:#212529!important;border:1px solid #dee2e6!important}
-header a{color:#fff!important;border:1px solid #f8f9fa;border-radius:6px;padding:6px 14px}
-aside{background:#f8f9fa!important;border-left:1px solid #dee2e6!important;padding:24px!important;width:300px!important}
-aside li{background:#fff;border:0!important;border-radius:0!important;padding:16px!important;box-shadow:0 2px 8px rgba(0,0,0,.08)}
-aside img{border-radius:0!important;height:120px!important}
-aside button{background:transparent!important;color:#0d6efd!important;border:1px solid #0d6efd!important;border-radius:6px!important;font-weight:400;width:100%}
+header button:disabled{opacity:.5}
+header select{background:#fff!important;border-radius:6px!important;padding:4px 10px!important;color:#212529!important;border:1px solid #dee2e6!important;font-size:14px}
+header a{color:#f8f9fa!important;border:1px solid #f8f9fa;border-radius:6px;padding:4px 10px;font-size:14px;text-decoration:none}
+aside{display:none!important}
 `}</style>
       <header className="grid shrink-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b border-border bg-card px-3 py-3 sm:px-4 lg:flex lg:flex-wrap">
         <div className="flex min-w-0 items-center gap-3">
-          <span className="shrink-0 text-sm font-semibold text-card-foreground">Dr. Fatema Mirza <span style={{color:"#c9a227"}}>Admin</span></span>
+          <span className="shrink-0 text-sm font-semibold text-card-foreground">Editing:</span>
           <Button type="button" size="sm" onClick={() => setShowAppts(true)}>Appointments</Button>
           {showAppts ? <AppointmentsPanel onClose={() => setShowAppts(false)} /> : null}
           <select
@@ -360,7 +358,7 @@ aside button{background:transparent!important;color:#0d6efd!important;border:1px
         </div>
 
         <span className="col-span-2 min-w-0 text-xs text-muted-foreground lg:col-auto">
-          Edit framed text in place; click an image to change it. Save publishes worldwide on all devices.
+          Click any text to type · click any photo to replace it
         </span>
 
         <div className="col-span-2 flex min-w-0 flex-wrap items-center justify-end gap-2 lg:col-auto lg:ml-auto">
