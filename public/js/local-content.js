@@ -88,17 +88,23 @@
     });
   }
 
-  function apply() {
-    var data = read();
+  function applyData(data) {
     if (!data) return;
     var lang = window.__SITE_LANG__ || "en";
     applyTexts((data.langs && data.langs[lang]) || null);
     applyImages(data.images || null);
   }
 
+  function apply() { applyData(read()); }
   window.__applyLocalContent__ = apply;
   apply();
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", apply);
   }
+  // Server overrides: admin edits apply on every device worldwide.
+  var api = location.hostname.endsWith("pages.dev") ? "https://drfatemamirza.vercel.app/api/content" : "/api/content";
+  fetch(api, { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (data) {
+    try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {}
+    applyData(data);
+  }).catch(function () {});
 })();

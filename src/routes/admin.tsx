@@ -241,6 +241,7 @@ function Editor({ onSignOut }: { onSignOut: () => void }) {
       const current = readContent();
       current.images[slot] = dataUrl;
       writeContent(current);
+      void fetch(APPT_API.replace("appointments", "content"), { method: "POST", headers: { "Content-Type": "application/json", "x-admin-key": APPT_KEY }, body: JSON.stringify({ images: { [slot]: dataUrl } }) });
       frameRef.current?.contentWindow?.postMessage(
         { source: "cms-admin", type: "image-saved", slot, url: dataUrl },
         "*",
@@ -282,7 +283,10 @@ function Editor({ onSignOut }: { onSignOut: () => void }) {
       current.langs[lang] = forLang;
       writeContent(current);
       setDirty({});
-      setStatus({ tone: "ok", message: "Changes saved in this browser." });
+      setStatus({ tone: "busy", message: "Saving worldwide..." });
+      fetch(APPT_API.replace("appointments", "content"), { method: "POST", headers: { "Content-Type": "application/json", "x-admin-key": APPT_KEY }, body: JSON.stringify({ langs: current.langs }) })
+        .then((r) => r.json()).then((j) => setStatus(j.ok ? { tone: "ok", message: "Saved — live on all devices worldwide." } : { tone: "error", message: "Server save failed." }))
+        .catch(() => setStatus({ tone: "error", message: "Server save failed." }));
     } catch {
       setStatus({ tone: "error", message: "Could not save." });
     }
@@ -290,7 +294,7 @@ function Editor({ onSignOut }: { onSignOut: () => void }) {
 
   function handleReset() {
     if (!window.confirm("Delete all changes in this browser?")) return;
-    window.localStorage.removeItem(CONTENT_KEY);
+    window.localStorage.removeItem(CONTENT_KEY); void fetch(APPT_API.replace("appointments", "content"), { method: "POST", headers: { "Content-Type": "application/json", "x-admin-key": APPT_KEY }, body: JSON.stringify({ reset: true }) });
     setDirty({});
     setStatus({ tone: "ok", message: "Original content restored." });
     frameRef.current?.contentWindow?.location.reload();
@@ -348,7 +352,7 @@ function Editor({ onSignOut }: { onSignOut: () => void }) {
         </div>
 
         <span className="col-span-2 min-w-0 text-xs text-muted-foreground lg:col-auto">
-          Edit framed text in place; click an image to change it. Changes are stored in this browser.
+          Edit framed text in place; click an image to change it. Save publishes worldwide on all devices.
         </span>
 
         <div className="col-span-2 flex min-w-0 flex-wrap items-center justify-end gap-2 lg:col-auto lg:ml-auto">
