@@ -91,16 +91,16 @@ function LoginScreen({ onSuccess }: { onSuccess: () => void }) {
   const [error, setError] = useState("");
 
   return (
-    <div className="flex min-h-dvh items-center justify-center bg-muted px-4">
+    <div className="flex min-h-dvh items-center justify-center px-4" style={{background:"linear-gradient(145deg,#0f1c33,#16263f 60%,#24365a)"}}>
       <form
         onSubmit={(e) => {
           e.preventDefault();
           if (user.trim() === ADMIN_USER && password === ADMIN_PASSWORD) onSuccess();
           else setError("Username veya şifre hatalı.");
         }}
-        className="w-full max-w-sm rounded-xl border border-border bg-card p-6 shadow-sm"
+        className="w-full max-w-sm rounded-3xl border p-8 shadow-2xl" style={{background:"#fffdf7",borderColor:"#eadfbc"}}
       >
-        <h1 className="text-lg font-semibold text-card-foreground">Admin Panel</h1>
+        <h1 className="text-2xl font-bold" style={{color:"#16263f"}}>Admin Panel</h1><p className="mt-1 text-xs font-semibold tracking-widest" style={{color:"#b08a2e"}}>DR. FATEMA MIRZA</p>
         <p className="mt-1 text-sm text-muted-foreground">Sign in to continue.</p>
 
         <label className="mt-5 block text-xs font-medium text-muted-foreground">
@@ -308,7 +308,19 @@ function Editor({ onSignOut }: { onSignOut: () => void }) {
   }
 
   return (
-    <div className="flex h-dvh min-h-0 flex-col bg-muted">
+    <div className="flex h-dvh min-h-0 flex-col bg-muted"><style>{`
+header{background:linear-gradient(135deg,#0f1c33,#16263f)!important;border-bottom:2px solid #c9a227!important;color:#fff!important;padding:14px 20px!important;box-shadow:0 10px 30px rgba(15,28,51,.25)}
+header span{color:#e8e2d0!important}header .text-sm.font-semibold{color:#f3d27a!important;font-size:17px;letter-spacing:.4px}
+header button{background:rgba(255,255,255,.08)!important;color:#fff!important;border:1px solid rgba(243,210,122,.35)!important;border-radius:999px!important;padding:8px 16px!important;font-weight:600}
+header button:hover{background:#c9a227!important;color:#0f1c33!important}
+header select{background:#fff!important;border-radius:999px!important;padding:8px 14px!important;font-weight:600;color:#16263f!important;border:0!important}
+header a{color:#f3d27a!important;font-weight:600}
+aside{background:#fbf7ec!important;border-left:1px solid #eadfbc!important;padding:20px!important;width:300px!important}
+aside li{background:#fff;border:1px solid #eadfbc!important;border-radius:16px!important;padding:12px!important;box-shadow:0 8px 24px rgba(15,28,51,.06)}
+aside img{border-radius:12px!important;height:120px!important}
+aside button{background:#16263f!important;color:#f3d27a!important;border-radius:999px!important;font-weight:700}
+iframe{background:#fff}
+`}</style>
       <header className="grid shrink-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b border-border bg-card px-3 py-3 sm:px-4 lg:flex lg:flex-wrap">
         <div className="flex min-w-0 items-center gap-3">
           <span className="shrink-0 text-sm font-semibold text-card-foreground">Admin Panel</span>
@@ -331,11 +343,8 @@ function Editor({ onSignOut }: { onSignOut: () => void }) {
         <div className="flex shrink-0 overflow-hidden rounded-md border border-input">
           {(
             [
-              ["ar", "العربية"],
               ["en", "English"],
-              ["fr", "Français"],
-              ["de", "Deutsch"],
-              ["tr", "Türkçe"],
+              ["bn", "বাংলা"],
             ] as const
           ).map(([code, label]) => (
             <Button
