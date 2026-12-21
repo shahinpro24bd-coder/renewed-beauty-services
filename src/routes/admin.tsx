@@ -321,88 +321,32 @@ header .save-btn{background:#c9a227!important;border-color:#c9a227!important;col
 header .save-btn:hover{background:#b08a2e!important;color:#fff!important}
 .cms-title{margin-right:auto;display:flex;flex-direction:column;line-height:1.2}
 .cms-title small{opacity:.65;font-size:.75rem}
+header{gap:.6rem!important;padding:.7rem 1rem!important;min-height:56px}
+header button,header a{font-size:.875rem!important;line-height:1.5;padding:.25rem .5rem!important;border-radius:.375rem!important;height:auto!important}
+.cms-page-select{background:transparent;color:#f3d27a;border:0;font:inherit;font-weight:700;cursor:pointer;margin-left:.4rem}
+.cms-page-select option{color:#16263f}
+header .cms-lang{border:0!important;color:#f3d27a!important;padding:.1rem .3rem!important;font-size:.8rem!important}
+.cms-note{font-size:.8rem;color:#f3d27a}
 `}</style>
       <header className="cms-toolbar">
-        <div className="flex min-w-0 items-center gap-3">
-          <div className="cms-title"><span>Editing: <strong>{PAGES.find((p) => p.slug === page)?.label}</strong></span><small>Click any text to type · click any photo to replace it</small></div>
-          <Button type="button" size="sm" onClick={() => setShowAppts(true)}>Appointments</Button>
-          {showAppts ? <AppointmentsPanel onClose={() => setShowAppts(false)} /> : null}
-          <select
-            aria-label="Page to edit"
-            value={page}
-            onChange={(e) => switchTo({ page: e.target.value })}
-            className="min-w-0 max-w-48 rounded-md border border-input bg-background px-2 py-1.5 text-sm text-foreground"
-          >
-            {PAGES.map((p) => (
-              <option key={p.slug} value={p.slug}>
-                {p.label}
-              </option>
-            ))}
-          </select>
+        <Button type="button" size="sm" onClick={() => setShowAppts(true)}>Appointments</Button>
+        {showAppts ? <AppointmentsPanel onClose={() => setShowAppts(false)} /> : null}
+        <div className="cms-title">
+          <span>Editing: <strong>{PAGES.find((p) => p.slug === page)?.label}</strong>
+            <select aria-label="Page to edit" value={page} onChange={(e) => switchTo({ page: e.target.value })} className="cms-page-select">
+              {PAGES.map((p) => (<option key={p.slug} value={p.slug}>{p.label}</option>))}
+            </select>
+            <button type="button" className="cms-lang" onClick={() => switchTo({ lang: lang === "en" ? "bn" : "en" })}>{lang === "en" ? "বাংলা" : "English"}</button>
+          </span>
+          <small>Click any text to type · click any photo to replace it</small>
         </div>
-
-        <div className="flex shrink-0 overflow-hidden rounded-md border border-input">
-          {(
-            [
-              ["en", "English"],
-              ["bn", "বাংলা"],
-            ] as const
-          ).map(([code, label]) => (
-            <Button
-              key={code}
-              type="button"
-              variant={lang === code ? "default" : "ghost"}
-              size="sm"
-              onClick={() => switchTo({ lang: code })}
-              className="rounded-none px-2.5"
-            >
-              {label}
-            </Button>
-          ))}
-        </div>
-
-
-        <div className="col-span-2 flex min-w-0 flex-wrap items-center justify-end gap-2 lg:col-auto lg:ml-auto">
-          {status.message ? (
-            <span
-              className={
-                "text-xs " +
-                (status.tone === "error" ? "text-destructive" : "text-muted-foreground")
-              }
-            >
-              {status.message}
-            </span>
-          ) : null}
-          <Button
-            type="button"
-            className="save-btn"
-            onClick={handleSave}
-            disabled={!dirtyCount || status.tone === "busy"}
-            size="sm"
-          >
-{status.tone === "busy" ? "Saving…" : dirtyCount ? `Save changes • (${dirtyCount})` : "Saved"}
-          </Button>
-          <Button type="button" onClick={handleReset} variant="ghost" size="sm">
-Discard
-          </Button>
-          <a
-            href={`/${page}.html`}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex h-8 items-center gap-1.5 rounded-md px-2 text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground"
-          >
-View live
-          </a>
-          <Button
-            type="button"
-            onClick={onSignOut}
-            variant="ghost"
-            size="sm"
-            className="text-muted-foreground"
-          >
-Sign out
-          </Button>
-        </div>
+        {status.message ? <span className="cms-note">{status.message}</span> : null}
+        <a href={`/${page}.html`} target="_blank" rel="noreferrer">View live</a>
+        <Button type="button" onClick={handleReset} size="sm" disabled={!dirtyCount}>Discard</Button>
+        <Button type="button" className="save-btn" onClick={handleSave} disabled={!dirtyCount || status.tone === "busy"} size="sm">
+          {status.tone === "busy" ? "Saving…" : dirtyCount ? "Save changes •" : "Saved"}
+        </Button>
+        <Button type="button" onClick={onSignOut} size="sm">Sign out</Button>
       </header>
 
       <div className="flex min-h-0 flex-1">
