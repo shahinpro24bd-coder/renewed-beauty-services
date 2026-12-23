@@ -95,6 +95,7 @@
   }
 
 
+  var APPT_API = /\.pages\.dev$/.test(window.location.hostname) ? "https://drfatemamirza.vercel.app/api/appointments" : "/api/appointments";
   var CHAT_API = /\.pages\.dev$/.test(window.location.hostname) ? "https://drfatemamirza.vercel.app/api/chat" : "/api/chat";
   var booking = null;
   var offered = false;
@@ -213,7 +214,7 @@
       var typing = addMsg(t.typing, "bot");
       var ctrl = window.AbortController ? new AbortController() : null;
       var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 8000);
-      fetch("/api/appointments", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload), signal: ctrl ? ctrl.signal : undefined })
+      fetch(APPT_API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload), signal: ctrl ? ctrl.signal : undefined })
         .then(function (r) { return r.json().then(function (j) { return r.ok && j && j.ok; }); })
         .then(function (ok) { clearTimeout(timer); typing.textContent = bookingText(lng, ok ? "done" : "fail"); history.push({ r: "bot", t: typing.textContent }); msgs.scrollTop = msgs.scrollHeight; })
         .catch(function () { clearTimeout(timer); typing.textContent = bookingText(lng, "fail"); history.push({ r: "bot", t: typing.textContent }); msgs.scrollTop = msgs.scrollHeight; });
