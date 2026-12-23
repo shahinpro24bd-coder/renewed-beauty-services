@@ -309,31 +309,69 @@ function Editor({ onSignOut }: { onSignOut: () => void }) {
   }
 
   if (view === "dashboard") {
+    const btn = (active: boolean): React.CSSProperties => ({ background: active ? "#c9a227" : "#fff", color: active ? "#16263f" : "#212529", border: "1px solid " + (active ? "#c9a227" : "#dee2e6"), borderRadius: 6, padding: "8px 16px", fontWeight: active ? 700 : 400, cursor: "pointer", fontSize: 15 });
+    const pages = [
+      { slug: "index", name: "Home", desc: "Hero, about, treatments, chambers", icon: "⌂" },
+      { slug: "about", name: "About", desc: "Doctor profile and memberships", icon: "ⓘ" },
+      { slug: "service", name: "Treatments", desc: "All treatments overview", icon: "✚" },
+      { slug: "appoinment", name: "Appointment", desc: "Booking page and chambers", icon: "▦" },
+      { slug: "contact", name: "Contact", desc: "Contact details and form", icon: "✉" },
+    ];
     return (
-      <div style={{ minHeight: "100vh", background: "#f8f9fa", fontFamily: "Inter,system-ui,sans-serif" }}>
-        <header style={{ background: "linear-gradient(120deg,#0b1626,#16263f 55%,#1d3357)", color: "#fff", padding: "16px 24px", display: "flex", flexWrap: "wrap", alignItems: "center", gap: 12, boxShadow: "0 18px 45px rgba(11,22,38,.35)" }}>
-          <h4 style={{ margin: 0, marginRight: "auto", fontFamily: "'Playfair Display',serif", fontSize: 22 }}>Dr. Fatema Mirza <span style={{ color: "#f3d27a" }}>Admin</span></h4>
-          <a href="/" target="_blank" rel="noreferrer" style={{ color: "#fff", border: "1px solid rgba(243,210,122,.5)", borderRadius: 999, padding: "7px 18px", textDecoration: "none", fontWeight: 600, fontSize: 14 }}>View site</a>
-          <button type="button" onClick={onSignOut} style={{ background: "transparent", color: "#fff", border: "1px solid rgba(243,210,122,.5)", borderRadius: 999, padding: "7px 18px", fontWeight: 600, fontSize: 14, cursor: "pointer" }}>Sign out</button>
+      <div style={{ minHeight: "100vh", background: "#f8f9fa", fontFamily: "system-ui,-apple-system,'Segoe UI',Roboto,sans-serif", color: "#212529" }}>
+        <header style={{ background: "#16263f", color: "#fff", position: "sticky", top: 0, zIndex: 50 }}>
+          <div style={{ maxWidth: 1320, margin: "0 auto", padding: "16px 20px", display: "flex", flexWrap: "wrap", alignItems: "center", gap: 12 }}>
+            <h4 style={{ margin: 0, marginRight: "auto", fontSize: 22, fontWeight: 500 }}>Dr. Fatema Mirza <span style={{ color: "#f3d27a" }}>Admin</span></h4>
+            <a href="/" target="_blank" rel="noreferrer" style={{ color: "#fff", border: "1px solid #f8f9fa", borderRadius: 6, padding: "6px 14px", textDecoration: "none", fontSize: 14 }}>View site</a>
+            <button type="button" style={{ background: "#c9a227", color: "#16263f", border: "1px solid #c9a227", borderRadius: 6, padding: "6px 18px", fontWeight: 700, fontSize: 14, cursor: "pointer" }}>Saved</button>
+            <button type="button" onClick={onSignOut} style={{ background: "transparent", color: "#fff", border: "1px solid #f8f9fa", borderRadius: 6, padding: "6px 14px", fontSize: 14, cursor: "pointer" }}>Sign out</button>
+          </div>
         </header>
-        <div style={{ maxWidth: 1140, margin: "0 auto", padding: "28px 20px 48px" }}>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 10, marginBottom: 28 }}>
-            <button type="button" style={{ background: "linear-gradient(135deg,#16263f,#24365a)", color: "#f3d27a", border: 0, borderRadius: 999, padding: "10px 22px", fontWeight: 700, cursor: "pointer", boxShadow: "0 10px 24px rgba(22,38,63,.3)" }}>Dashboard</button>
-            <button type="button" onClick={() => setShowAppts(true)} style={{ background: "#fff", color: "#16263f", border: "1px solid #eadfbc", borderRadius: 999, padding: "10px 22px", fontWeight: 700, cursor: "pointer" }}>Appointment Requests</button>
-            <button type="button" onClick={() => switchTo({ lang: lang === "en" ? "bn" : "en" })} style={{ background: "#fff", color: "#16263f", border: "1px solid #eadfbc", borderRadius: 999, padding: "10px 22px", fontWeight: 700, cursor: "pointer" }}>{lang === "en" ? "বাংলা" : "English"}</button>
+        <div style={{ maxWidth: 1320, margin: "0 auto", padding: "24px 20px 48px" }}>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 24 }}>
+            <button type="button" style={btn(true)}>▦ Dashboard</button>
+            <button type="button" onClick={() => setShowAppts(true)} style={btn(false)}>✉ Appointment Requests</button>
+            <button type="button" onClick={() => { setPage("contact"); setView("edit"); }} style={btn(false)}>⌂ Contact Info</button>
+            <button type="button" onClick={() => { setPage("service"); setView("edit"); }} style={btn(false)}>✚ Treatments</button>
+            <button type="button" onClick={() => switchTo({ lang: lang === "en" ? "bn" : "en" })} style={btn(false)}>{lang === "en" ? "বাংলা" : "English"}</button>
           </div>
           {showAppts ? <AppointmentsPanel onClose={() => setShowAppts(false)} /> : null}
-          <h2 style={{ fontFamily: "'Playfair Display',serif", color: "#16263f", margin: "0 0 6px" }}>Website Pages</h2>
-          <p style={{ color: "#5b6577", margin: "0 0 22px" }}>Choose a page to edit. Click any text to type, click any photo to replace it. Save publishes worldwide on all devices.</p>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(240px,1fr))", gap: 18 }}>
-            {PAGES.map((p) => (
-              <div key={p.slug} style={{ background: "#fff", border: "1px solid #eadfbc", borderRadius: 20, padding: 24, boxShadow: "0 14px 34px rgba(22,38,63,.08)" }}>
-                <div style={{ width: 52, height: 52, borderRadius: 16, background: "linear-gradient(135deg,#16263f,#24365a)", color: "#f3d27a", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "'Playfair Display',serif", fontSize: 22, fontWeight: 700, marginBottom: 16 }}>{p.label.charAt(0)}</div>
-                <h3 style={{ margin: "0 0 6px", color: "#16263f" }}>{p.label}</h3>
-                <p style={{ margin: "0 0 18px", color: "#5b6577", fontSize: 14 }}>/{p.slug}.html</p>
-                <button type="button" onClick={() => { setPage(p.slug); setView("edit"); }} style={{ width: "100%", background: "linear-gradient(135deg,#f3d27a,#c9a227)", color: "#16263f", border: 0, borderRadius: 999, padding: "11px 18px", fontWeight: 800, cursor: "pointer", boxShadow: "0 10px 24px rgba(201,162,39,.35)" }}>Edit {p.label} page</button>
-              </div>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(200px,1fr))", gap: 16, marginBottom: 28 }}>
+            {[["—", "New appointment requests"], ["—", "Requests this week"], ["20", "Treatments listed"], ["5", "Website pages"]].map(([n, label]) => (
+              <button key={label} type="button" onClick={() => setShowAppts(true)} style={{ background: "#fff", border: 0, boxShadow: "0 2px 10px rgba(0,0,0,.05)", padding: 20, textAlign: "left", cursor: "pointer", display: "flex", flexDirection: "column", gap: 4 }}>
+                <strong style={{ fontSize: 30, color: "#16263f" }}>{n}</strong><span style={{ color: "#6c757d" }}>{label}</span>
+              </button>
             ))}
+          </div>
+          <h4 style={{ margin: "0 0 4px", fontSize: 22, fontWeight: 500 }}>Which page do you want to edit?</h4>
+          <p style={{ color: "#6c757d", margin: "0 0 16px" }}>Open a page to change its texts and photos directly on the page.</p>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(250px,1fr))", gap: 16, marginBottom: 32 }}>
+            {pages.map((p) => (
+              <button key={p.slug} type="button" onClick={() => { setPage(p.slug); setView("edit"); }} style={{ background: "#fff", padding: 20, boxShadow: "0 2px 10px rgba(0,0,0,.05)", height: "100%", display: "flex", flexDirection: "column", gap: 8, border: 0, borderTop: "3px solid transparent", textAlign: "left", cursor: "pointer", font: "inherit" }}>
+                <span style={{ width: 46, height: 46, display: "grid", placeItems: "center", background: "rgba(201,162,39,.14)", color: "#a9871d", fontSize: 20 }}>{p.icon}</span>
+                <h5 style={{ margin: 0, fontSize: 18 }}>{p.name}</h5>
+                <small style={{ color: "#6c757d" }}>{p.desc}</small>
+                <span style={{ color: "#a9871d", marginTop: "auto", fontWeight: 700 }}>✎ Edit page</span>
+              </button>
+            ))}
+          </div>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(280px,1fr))", gap: 24 }}>
+            <div style={{ background: "#fff", padding: 24, boxShadow: "0 2px 10px rgba(0,0,0,.05)" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
+                <h5 style={{ margin: 0, fontSize: 18 }}>Latest appointment requests</h5>
+                <button type="button" onClick={() => setShowAppts(true)} style={{ background: "none", border: 0, color: "#a9871d", cursor: "pointer", fontSize: 14 }}>See all</button>
+              </div>
+              <p style={{ color: "#6c757d", margin: 0 }}>Chatbot bookings will appear in Appointment Requests.</p>
+            </div>
+            <div style={{ background: "#fff", padding: 24, boxShadow: "0 2px 10px rgba(0,0,0,.05)" }}>
+              <h5 style={{ margin: "0 0 16px", fontSize: 18 }}>Quick actions</h5>
+              <div style={{ display: "grid", gap: 8 }}>
+                <button type="button" onClick={() => { setPage("index"); setView("edit"); }} style={{ background: "#c9a227", color: "#16263f", border: 0, borderRadius: 6, padding: "9px 16px", fontWeight: 700, cursor: "pointer" }}>✎ Edit home page</button>
+                <button type="button" onClick={() => setShowAppts(true)} style={btn(false)}>✉ Appointment Requests</button>
+                <button type="button" onClick={() => { setPage("service"); setView("edit"); }} style={btn(false)}>✚ Manage treatments</button>
+                <a href="/" target="_blank" rel="noreferrer" style={{ ...btn(false), textAlign: "center", textDecoration: "none" }}>Open website</a>
+              </div>
+            </div>
           </div>
         </div>
       </div>
