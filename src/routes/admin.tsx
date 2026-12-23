@@ -211,6 +211,7 @@ function Editor({ onSignOut }: { onSignOut: () => void }) {
   const frameRef = useRef<HTMLIFrameElement>(null);
   const [page, setPage] = useState<string>("index");
   const [showAppts, setShowAppts] = useState(false);
+  const [view, setView] = useState<"dashboard" | "edit">("dashboard");
   const [lang, setLang] = useState<string>("en");
   const [dirty, setDirty] = useState<Record<string, string>>({});
   const [status, setStatus] = useState<Status>({ tone: "idle", message: "" });
@@ -307,6 +308,38 @@ function Editor({ onSignOut }: { onSignOut: () => void }) {
     if (next.lang) setLang(next.lang);
   }
 
+  if (view === "dashboard") {
+    return (
+      <div style={{ minHeight: "100vh", background: "#f8f9fa", fontFamily: "Inter,system-ui,sans-serif" }}>
+        <header style={{ background: "linear-gradient(120deg,#0b1626,#16263f 55%,#1d3357)", color: "#fff", padding: "16px 24px", display: "flex", flexWrap: "wrap", alignItems: "center", gap: 12, boxShadow: "0 18px 45px rgba(11,22,38,.35)" }}>
+          <h4 style={{ margin: 0, marginRight: "auto", fontFamily: "'Playfair Display',serif", fontSize: 22 }}>Dr. Fatema Mirza <span style={{ color: "#f3d27a" }}>Admin</span></h4>
+          <a href="/" target="_blank" rel="noreferrer" style={{ color: "#fff", border: "1px solid rgba(243,210,122,.5)", borderRadius: 999, padding: "7px 18px", textDecoration: "none", fontWeight: 600, fontSize: 14 }}>View site</a>
+          <button type="button" onClick={onSignOut} style={{ background: "transparent", color: "#fff", border: "1px solid rgba(243,210,122,.5)", borderRadius: 999, padding: "7px 18px", fontWeight: 600, fontSize: 14, cursor: "pointer" }}>Sign out</button>
+        </header>
+        <div style={{ maxWidth: 1140, margin: "0 auto", padding: "28px 20px 48px" }}>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 10, marginBottom: 28 }}>
+            <button type="button" style={{ background: "linear-gradient(135deg,#16263f,#24365a)", color: "#f3d27a", border: 0, borderRadius: 999, padding: "10px 22px", fontWeight: 700, cursor: "pointer", boxShadow: "0 10px 24px rgba(22,38,63,.3)" }}>Dashboard</button>
+            <button type="button" onClick={() => setShowAppts(true)} style={{ background: "#fff", color: "#16263f", border: "1px solid #eadfbc", borderRadius: 999, padding: "10px 22px", fontWeight: 700, cursor: "pointer" }}>Appointment Requests</button>
+            <button type="button" onClick={() => switchTo({ lang: lang === "en" ? "bn" : "en" })} style={{ background: "#fff", color: "#16263f", border: "1px solid #eadfbc", borderRadius: 999, padding: "10px 22px", fontWeight: 700, cursor: "pointer" }}>{lang === "en" ? "বাংলা" : "English"}</button>
+          </div>
+          {showAppts ? <AppointmentsPanel onClose={() => setShowAppts(false)} /> : null}
+          <h2 style={{ fontFamily: "'Playfair Display',serif", color: "#16263f", margin: "0 0 6px" }}>Website Pages</h2>
+          <p style={{ color: "#5b6577", margin: "0 0 22px" }}>Choose a page to edit. Click any text to type, click any photo to replace it. Save publishes worldwide on all devices.</p>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(240px,1fr))", gap: 18 }}>
+            {PAGES.map((p) => (
+              <div key={p.slug} style={{ background: "#fff", border: "1px solid #eadfbc", borderRadius: 20, padding: 24, boxShadow: "0 14px 34px rgba(22,38,63,.08)" }}>
+                <div style={{ width: 52, height: 52, borderRadius: 16, background: "linear-gradient(135deg,#16263f,#24365a)", color: "#f3d27a", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "'Playfair Display',serif", fontSize: 22, fontWeight: 700, marginBottom: 16 }}>{p.label.charAt(0)}</div>
+                <h3 style={{ margin: "0 0 6px", color: "#16263f" }}>{p.label}</h3>
+                <p style={{ margin: "0 0 18px", color: "#5b6577", fontSize: 14 }}>/{p.slug}.html</p>
+                <button type="button" onClick={() => { setPage(p.slug); setView("edit"); }} style={{ width: "100%", background: "linear-gradient(135deg,#f3d27a,#c9a227)", color: "#16263f", border: 0, borderRadius: 999, padding: "11px 18px", fontWeight: 800, cursor: "pointer", boxShadow: "0 10px 24px rgba(201,162,39,.35)" }}>Edit {p.label} page</button>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="flex h-dvh min-h-0 flex-col bg-muted"><style>{`
 @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600;700&display=swap');
@@ -344,7 +377,7 @@ aside button{background:linear-gradient(135deg,#16263f,#24365a)!important;color:
 iframe{background:#fff}
 `}</style>
       <header className="cms-toolbar">
-        <Button type="button" size="sm" onClick={() => setShowAppts(true)}>Appointments</Button>
+        <Button type="button" size="sm" onClick={() => setView("dashboard")}>← Dashboard</Button>
         {showAppts ? <AppointmentsPanel onClose={() => setShowAppts(false)} /> : null}
         <div className="cms-title">
           <span>Editing: <strong>{PAGES.find((p) => p.slug === page)?.label}</strong>
@@ -361,7 +394,6 @@ iframe{background:#fff}
         <Button type="button" className="save-btn" onClick={handleSave} disabled={!dirtyCount || status.tone === "busy"} size="sm">
           {status.tone === "busy" ? "Saving…" : dirtyCount ? "Save changes •" : "Saved"}
         </Button>
-        <Button type="button" onClick={onSignOut} size="sm">Sign out</Button>
       </header>
 
       <div className="feature-bar">
