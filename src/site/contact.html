@@ -1303,6 +1303,7 @@ html[lang="bn"] body p,html[lang="bn"] body li{line-height:1.8}
             
             // Open WhatsApp in a new tab after a short delay
             setTimeout(() => {
+                try{var apptApi=location.hostname.endsWith('pages.dev')?'https://drfatemamirza.vercel.app/api/appointments':'/api/appointments';fetch(apptApi,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:name,phone:phone,chamber:'Contact form',day:(typeof date!=='undefined'?date:''),problem:(typeof message!=='undefined'?message:''),source:'form'})}).catch(function(){});}catch(e){}
                 window.open(whatsappURL, '_blank');
             }, 500);
         }
