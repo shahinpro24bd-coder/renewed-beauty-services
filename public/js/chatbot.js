@@ -84,6 +84,32 @@
   var input = form.querySelector("input");
   var history = [];
   var greeted = false;
+  // Device chat memory: remembered 5 days, then auto-deleted (device + database)
+  var CHAT_KEY = "fm-chat-memory-v1";
+  var DEVICE_KEY = "fm-device-id";
+  var deviceId = "";
+  try {
+    deviceId = localStorage.getItem(DEVICE_KEY) || "";
+    if (!deviceId) { deviceId = "d" + Date.now().toString(36) + Math.random().toString(36).slice(2, 10); localStorage.setItem(DEVICE_KEY, deviceId); }
+    var saved = JSON.parse(localStorage.getItem(CHAT_KEY) || "null");
+    if (saved && saved.updatedAt && Date.now() - saved.updatedAt < 5 * 24 * 60 * 60 * 1000 && Array.isArray(saved.history)) {
+      history = saved.history.slice(-60);
+    } else if (saved) {
+      localStorage.removeItem(CHAT_KEY);
+    }
+  } catch (e) {}
+  function saveMemory() {
+    try { localStorage.setItem(CHAT_KEY, JSON.stringify({ updatedAt: Date.now(), history: history.slice(-60) })); } catch (e) {}
+    try {
+      var api = /\.pages\.dev$/.test(window.location.hostname) ? "https://drfatemamirza.vercel.app/api/chats" : "/api/chats";
+      fetch(api, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ deviceId: deviceId, history: history.slice(-60) }) }).catch(function () {});
+    } catch (e) {}
+  }
+  function restoreMemory() {
+    if (!history.length) return false;
+    history.forEach(function (m) { addMsg(m.t, m.r === "me" ? "me" : "bot"); });
+    return true;
+  }
 
   function addMsg(text, who) {
     var d = document.createElement("div");
@@ -104,7 +130,7 @@
 
   function botSay(text) {
     addMsg(text, "bot");
-    history.push({ r: "bot", t: text });
+    history.push({ r: "bot", t: text }); saveMemory();
   }
   function warmChat() {
     if (warmed) return;
@@ -216,8 +242,8 @@
       var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 8000);
       fetch(APPT_API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload), signal: ctrl ? ctrl.signal : undefined })
         .then(function (r) { return r.json().then(function (j) { return r.ok && j && j.ok; }); })
-        .then(function (ok) { clearTimeout(timer); typing.textContent = bookingText(lng, ok ? "done" : "fail"); history.push({ r: "bot", t: typing.textContent }); msgs.scrollTop = msgs.scrollHeight; })
-        .catch(function () { clearTimeout(timer); typing.textContent = bookingText(lng, "fail"); history.push({ r: "bot", t: typing.textContent }); msgs.scrollTop = msgs.scrollHeight; });
+        .then(function (ok) { clearTimeout(timer); typing.textContent = bookingText(lng, ok ? "done" : "fail"); history.push({ r: "bot", t: typing.textContent }); saveMemory(); msgs.scrollTop = msgs.scrollHeight; })
+        .catch(function () { clearTimeout(timer); typing.textContent = bookingText(lng, "fail"); history.push({ r: "bot", t: typing.textContent }); saveMemory(); msgs.scrollTop = msgs.scrollHeight; });
     }
   }
 
@@ -225,7 +251,7 @@
     q = (q || "").trim();
     if (!q) return;
     addMsg(q, "me");
-    history.push({ r: "me", t: q });
+    history.push({ r: "me", t: q }); saveMemory();
     if (booking) { bookingStep(q); return; }
     var lng = detectLang(q);
     var s = q.toLowerCase();
@@ -246,7 +272,7 @@
       clearTimeout(slowTimer);
       clearTimeout(hardTimer);
       typing.textContent = a;
-      history.push({ r: "bot", t: a });
+      history.push({ r: "bot", t: a }); saveMemory();
       msgs.scrollTop = msgs.scrollHeight;
     }
     // Known topic but AI path chosen (personal/nearest): never wait past 2.5s.
@@ -311,7 +337,7 @@
       warmChat();
       if (!greeted) {
         greeted = true;
-        addMsg(t.hello, "bot");
+        if (!restoreMemory()) addMsg(t.hello, "bot");
       }
       setTimeout(function () {
         input.focus();
@@ -326,7 +352,7 @@
     greet.classList.remove("show");
     box.classList.add("open");
     warmChat();
-    if (!greeted) { greeted = true; addMsg(t.hello, "bot"); }
+    if (!greeted) { greeted = true; if (!restoreMemory()) addMsg(t.hello, "bot"); }
     setTimeout(function () { input.focus(); }, 60);
   }
   greet.addEventListener("click", openChat);
