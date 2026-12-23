@@ -95,6 +95,7 @@
   }
 
 
+  var CHAT_API = /\.pages\.dev$/.test(window.location.hostname) ? "https://drfatemamirza.vercel.app/api/chat" : "/api/chat";
   var booking = null;
   var offered = false;
   var offerPending = false;
@@ -107,7 +108,7 @@
   function warmChat() {
     if (warmed) return;
     warmed = true;
-    try { fetch("/api/chat", { method: "GET" }).catch(function () {}); } catch (e) {}
+    try { fetch(CHAT_API, { method: "GET" }).catch(function () {}); } catch (e) {}
   }
   function detectLang(q) {
     if (/[\u0980-\u09FF]/.test(q)) return "bn";
@@ -256,7 +257,7 @@
     }, 2500);
     var hardTimer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 9000);
     var partial = "";
-    fetch("/api/chat", {
+    fetch(CHAT_API, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ q: q, history: history.slice(-7, -1), stream: true }),

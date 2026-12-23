@@ -23,13 +23,15 @@ export const Route = createFileRoute("/api/chat")({
     handlers: {
       GET: async () =>
         new Response(JSON.stringify({ ok: true }), {
-          headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
+          headers: { "Content-Type": "application/json", "Cache-Control": "no-store", "Access-Control-Allow-Origin": "*" },
         }),
+      OPTIONS: async () =>
+        new Response(null, { status: 204, headers: { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "Content-Type", "Access-Control-Allow-Methods": "GET, POST, OPTIONS" } }),
       POST: async ({ request }) => {
         const json = (body: unknown, status = 200) =>
           new Response(JSON.stringify(body), {
             status,
-            headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
+            headers: { "Content-Type": "application/json", "Cache-Control": "no-store", "Access-Control-Allow-Origin": "*" },
           });
         try {
           const data = (await request.json()) as {
@@ -69,7 +71,12 @@ export const Route = createFileRoute("/api/chat")({
             .slice(-6)
             .map((m) => (m.r === "me" ? "User: " : "Assistant: ") + String(m.t).slice(0, 350))
             .join("\n");
-          const prompt = `${RULES}\nWEBSITE KNOWLEDGE:\n${KB}\nCONVERSATION:\n${hist}\nUser: ${q}\nAssistant:`;
+          const replyLang = /[\u0980-\u09FF]/.test(q)
+            ? "Bangla script only"
+            : /\b(amar|ami|apni|apu|kokhon|kobe|kothay|koto|chai|hobe|boshen|dag|pora|betha|somossa|ache|ase|naki|lagbe|korbo|kivabe|khoroch|tension|ki korbo|ki korle)\b/i.test(q)
+              ? "Roman Bangla only"
+              : "English only";
+          const prompt = `${RULES}\nREPLY LANGUAGE FOR THIS MESSAGE: ${replyLang}.\nWEBSITE KNOWLEDGE:\n${KB}\nCONVERSATION:\n${hist}\nUser: ${q}\nAssistant:`;
 
           const key = process.env["GEMINI_API_KEY"];
           if (key && data.stream) {
@@ -143,6 +150,7 @@ export const Route = createFileRoute("/api/chat")({
                 "Content-Type": "text/plain; charset=utf-8",
                 "Cache-Control": "no-store",
                 "X-Accel-Buffering": "no",
+                "Access-Control-Allow-Origin": "*",
               },
             });
           }
