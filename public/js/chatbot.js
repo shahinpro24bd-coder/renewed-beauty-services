@@ -208,7 +208,7 @@
     if (booking.step === "day") { booking.data.day = s.slice(0, 80); booking.step = "problem"; botSay(bookingText(lng, "problem")); return; }
     if (booking.step === "problem") { booking.data.problem = s.slice(0, 500); booking.step = "confirm"; botSay(bookingText(lng, "confirm", booking.data)); return; }
     if (booking.step === "confirm") {
-      if (!/^(yes|y|ok|okay|ha|hae|ji|confirm|হ্যাঁ|জি|ঠিক আছে|দেন|দিন|diye din|din|submit)/i.test(s)) { booking = null; botSay(bookingText(lng, "cancel")); return; }
+      if (!/(yes|ok|ha|ji|confirm|submit|din|diye|thik|হ্যাঁ|জি|ঠিক|দিন|দেন|করুন|করেন)/i.test(s) || /^(no|na|না|cancel|batil)/i.test(s)) { booking = null; botSay(bookingText(lng, "cancel")); return; }
       var payload = { name: booking.data.name, phone: booking.data.phone, chamber: booking.data.chamber, day: booking.data.day, problem: booking.data.problem, source: "chatbot" };
       booking = null;
       var typing = addMsg(t.typing, "bot");
@@ -229,7 +229,7 @@
     if (booking) { bookingStep(q); return; }
     var lng = detectLang(q);
     var s = q.toLowerCase();
-    if (offerPending && /^(yes|y|ok|okay|ha|hae|ji|হ্যাঁ|জি|ঠিক আছে|দেন|দিন|diye din|din|please|chaile din)/i.test(s)) { startBooking(lng === "en" && lang === "bn" ? "bn" : lng); return; }
+    if (offerPending && /(yes|ok|ha|ji|din|diye|please|chaile|হ্যাঁ|জি|দিন|দেন|চাই)/i.test(s) && !/^(no|na|না)/i.test(s)) { startBooking(lng === "en" && lang === "bn" ? "bn" : lng); return; }
     if (offerPending && /^(no|na|lagbe na|না|নাহ)/i.test(s)) { offerPending = false; botSay(bookingText(lng, "no")); return; }
     offerPending = false;
     var wantsPrice = /(price|cost|fee|koto|khoroch|খরচ|ফি|কত)/.test(s);
