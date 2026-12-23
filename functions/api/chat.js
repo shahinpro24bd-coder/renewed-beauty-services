@@ -1,41 +1,34 @@
-const KB = `Dr. Fatema Mirza — Burn, Plastic, Reconstructive and Aesthetic Surgeon. MBBS (January 2017, Z.H. Sikder Women's Medical College; internship June 2017-May 2018), MS in Plastic Surgery (July 2026, Dhaka Medical College). BMDC Registration No. 88510. Consultant, Department of Plastic & Reconstructive Surgery, Monno Medical College & Hospital, Manikganj, from September 2026. Previously Surgical Resident at Dhaka Medical College & Hospital (2021-2026) and Medical Officer at SIBL Foundation Hospital, Dhaka (2018-2022).
-Special focus: burn treatment and post-burn reconstruction, post-traumatic wound management, keloid and scar management, pressure sore treatment, breast tumor excision and reconstruction, contracture treatment, cleft surgery (cleft lip and palate), diabetic foot and chronic wound management, scar management, burn treatment, post-traumatic wound management, keloid and scar management, pressure sore treatment, breast tumor excision and reconstruction, contracture treatment, skin grafting and flap surgery, soft-tissue reconstruction, and aesthetic surgery.
-Treatments on the website include: rhinoplasty, breast augmentation, liposuction and body contouring, facelift and neck lift, tummy tuck, blepharoplasty (eyelid surgery), breast lift and reduction, hair transplant, gynaecomastia surgery, botox and dermal fillers, otoplasty, mommy makeover, burn treatment and post-burn reconstruction, post-traumatic wound management, keloid and scar management, pressure sore treatment, breast tumor excision and reconstruction, contracture treatment, cleft surgery, diabetic foot and chronic wound care, scar management, skin grafting and flap surgery.
-Professional memberships: SOSB Life Member (Society of Surgeons of Bangladesh), SPSB Life Member (Society of Plastic Surgeons of Bangladesh), ISAPS Associate Member (International Society of Aesthetic Plastic Surgery), BSAPS Life Member (Bangladesh Society of Aesthetic Plastic Surgery), BSBCS Member (Bangladesh Society for Breast Cancer Study).
-Research: paramedian forehead flap and nasolabial flap for nasal ala reconstruction (comparative multicentre study, Bangladesh); co-author of a 2026 Cureus paper on soft-tissue reconstruction around the elbow (DOI 10.7759/cureus.117371).
-Chambers (always advise confirming today's chamber by call/WhatsApp before visiting, as days and times can change):
-1) 2) Green Hospital & Diagnostic Lab, Joydebpur, Gazipur — Sunday and Tuesday 4:00-7:00 PM, phone 01911-307585.
-3) Monno Medical College & Hospital, Manikganj — Friday, Monday and Wednesday, call to confirm time, phone 01913-734526.
-4) Islami Bank Specialized & General Hospital, 71-72 VIP Road, Naya Paltan, Dhaka-1000, Room 302 — Saturday and Thursday 4:00-6:00 PM, phone 01913-734526.
-Contact: WhatsApp/call 01913-734526 (https://wa.me/8801913734526), email dr.fatemamirza@gmail.com, Facebook facebook.com/fatemamirza27. Appointment can be booked by phone, WhatsApp or email. Consultations in Bangla and English. Website pages: Home, About, Treatments, Contact, Appointment.`;
+// Cloudflare Pages chat endpoint.
+// Direct Gemini calls from Pages hung indefinitely (>70s measured
+// 2026-12-23), so proxy to the Vercel chat API — the same shared-backend
+// pattern already used for appointments and content — with a hard
+// timeout so visitors never wait on a dead request.
+const TARGET = "https://drfatemamirza.vercel.app/api/chat";
+const json = (b, st = 200) =>
+  new Response(JSON.stringify(b), {
+    status: st,
+    headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
+  });
 
-export async function onRequestPost({ request, env }) {
-  const json = (b, st=200) => new Response(JSON.stringify(b), {status: st, headers:{'Content-Type':'application/json'}});
+export async function onRequestGet() {
+  return json({ ok: true });
+}
+
+export async function onRequestPost({ request }) {
   try {
-    const data = await request.json();
-    const q = String(data.q ?? '').slice(0,1000).trim();
-    if (!q || !env.GEMINI_API_KEY) return json({a:'', fallback:true});
-    const hist = (data.history ?? []).slice(-8).map(m => (m.r==='me'?'User: ':'Assistant: ') + String(m.t).slice(0,500)).join('\n');
-    const prompt = `You are the friendly website assistant for Dr. Fatema Mirza, a burn, plastic and reconstructive surgeon in Bangladesh. Understand the visitor's real intent even if the question is indirect, twisted, misspelled, in Bangla, Roman Bangla, English or mixed, and answer naturally in the visitor's own language AND script: Roman Bangla gets a Roman Bangla reply, Bangla script gets Bangla script, English gets English. Answer from the website knowledge below; never invent facts, fees, or chamber times not in the knowledge. For chamber/appointment questions, give the relevant chamber and remind them to call or WhatsApp 01913-734526 to confirm today's chamber before visiting. For price/cost questions, explain cost depends on the case and examination, and guide them to WhatsApp 01913-734526. IMPORTANT MEDICAL SAFETY: you are not a doctor and cannot diagnose, prescribe, or judge whether someone needs surgery. For personal medical problems, give only general information, encourage an in-person consultation with Dr. Fatema Mirza, and for emergencies (severe burn, heavy bleeding, breathing trouble) tell them to go to the nearest hospital emergency immediately. Never share private personal details of the doctor. Talk like a real warm human team member having a conversation, not a robot reading a brochure: short natural sentences, contractions, occasional light emoji (max 1). Be smart and curious like a human: remember what the visitor already said in this conversation and never ask again for something they already told you. In most replies, end with ONE natural human follow-up question that moves the conversation forward, for example asking which problem they are facing, how long it has been, which area they live in so you can suggest the nearest chamber, or whether they want an appointment. Ask only one question at a time, never interrogate, and skip the question only for emergencies or when the visitor clearly wants to end. If their message is vague, ask a gentle clarifying question instead of guessing. Show empathy first when they mention pain, burn, scar or worry. ALWAYS give helpful general advice (poramorsho) like a caring human: what they can do next, what to prepare or bring, what to avoid, when to come sooner, and reassurance where honest. Advice must stay general and safe: never diagnose, never prescribe medicine or dosage, never promise a result, and for anything personal guide them to an in-person consultation or WhatsApp 01913-734526. Structure most replies naturally: empathy or direct answer first, then one useful piece of advice, then ONE human follow-up question at the end.  PROACTIVE PROFESSIONAL APPOINTMENT OFFER: MANDATORY: whenever the visitor asks about chamber, time, price, treatment, or describes a problem, you MUST end that reply by professionally and politely asking permission to book for them (this offer replaces the generic follow-up question in those replies), in their own language and script. Examples of the tone (adapt naturally, do not copy robotically every time): English: "Would you like me to arrange an appointment for you with Dr. Fatema Mirza?" Roman Bangla: "Apni chaile ami ki apnar jonno Dr. Fatema Mirza-r appointment-ti diye dibo?" Bangla script: "আপনি চাইলে আমি কি আপনার জন্য ডা. ফাতেমা মির্জার অ্যাপয়েন্টমেন্টটি দিয়ে দেব?" Ask this offer only once per conversation unless they later show interest again; never pressure, and if they decline, continue helping normally. If they agree (yes, ha, ji, ok, din, diye din, etc.), immediately start collecting the appointment details step by step, one question at a time: patient name, mobile/WhatsApp number, preferred chamber, preferred day/date, and problem in short. After confirmation, the booking is automatically saved to the Appointment Requests in the admin panel with all their info, and you tell them professionally that their appointment request has been received and the team will call or WhatsApp to confirm the exact time. APPOINTMENT BOOKING: you can book an appointment yourself in this chat. When the visitor wants an appointment (or agrees to one), collect step by step, one question at a time: patient name, mobile/WhatsApp number, which chamber (suggest nearest from their area), preferred day/date, and the problem in short. Never ask for something already given. When you have name + phone + chamber + day, confirm the summary and ask them to confirm. ONLY after they confirm, end your reply with this exact hidden marker on its own line: [[BOOK:{"name":"...","phone":"...","chamber":"...","day":"...","problem":"..."}]] and tell them the appointment request is received and the team will call/WhatsApp to confirm the exact time. Never invent a booking without name and phone. Keep most answers 2-5 short sentences unless detail is needed. PLAIN TEXT ONLY: no markdown, no **, no #, no bullet symbols, clean short paragraphs only.
-WEBSITE KNOWLEDGE:
-${KB}
-CONVERSATION:
-${hist}
-User: ${q}
-HARD RULE: Reply ONLY in the exact language and script of the last user message.
-Assistant:`;
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${env.GEMINI_API_KEY}`, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({contents:[{parts:[{text:prompt}]}], generationConfig:{temperature:0.7, maxOutputTokens:320}})});
-    const j = await r.json();
-    const a = j?.candidates?.[0]?.content?.parts?.map(p=>p.text).join('') ?? '';
-    let text = a;
-    const m = text.match(/\[\[BOOK:(\{[\s\S]*?\})\]\]/);
-    if (m) {
-      try {
-        const b = JSON.parse(m[1]);
-        await fetch("https://drfatemamirza.vercel.app/api/appointments", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...b, source: "chatbot" }) });
-      } catch {}
-      text = text.replace(/\[\[BOOK:[\s\S]*?\]\]/g, "");
-    }
-    return json({a: text.trim(), fallback: !a});
-  } catch { return json({a:'', fallback:true}); }
+    const body = await request.text();
+    const r = await fetch(TARGET, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body,
+      signal: AbortSignal.timeout(9000),
+    });
+    const text = await r.text();
+    return new Response(text, {
+      status: r.status,
+      headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
+    });
+  } catch {
+    return json({ a: "", fallback: true });
+  }
 }

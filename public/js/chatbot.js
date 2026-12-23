@@ -95,29 +95,128 @@
   }
 
 
+  var booking = null;
+  var offered = false;
+  var offerPending = false;
+  var warmed = false;
+
+  function botSay(text) {
+    addMsg(text, "bot");
+    history.push({ r: "bot", t: text });
+  }
+  function warmChat() {
+    if (warmed) return;
+    warmed = true;
+    try { fetch("/api/chat", { method: "GET" }).catch(function () {}); } catch (e) {}
+  }
+  function detectLang(q) {
+    if (/[\u0980-\u09FF]/.test(q)) return "bn";
+    var s = " " + q.toLowerCase() + " ";
+    var roman = [" apu", " amar", " ami", " apni", " kokhon", " kobe", " kothay", " koto", " chai", " hobe", " boshen", " bosen", " dag", " pora", " betha", " somossa", " janaben", " bolen", " ache", " ase", " naki", " diye", " din", " lagbe", " korbo", " kivabe", " ki ki", " chamber e", " gazipur e", " somoy", " khoroch", " taka", " serial", " ha ", " ji "];
+    for (var i = 0; i < roman.length; i++) if (s.indexOf(roman[i]) > -1) return "roman";
+    return "en";
+  }
+  function offerText(lng) {
+    if (lng === "bn") return "আপনি চাইলে আমি কি আপনার জন্য ডা. ফাতেমা মির্জার অ্যাপয়েন্টমেন্টটি দিয়ে দেব?";
+    if (lng === "roman") return "Apni chaile ami ki apnar jonno Dr. Fatema Mirza-r appointment-ti diye dibo?";
+    return "Would you like me to arrange an appointment for you with Dr. Fatema Mirza?";
+  }
+  function withOffer(text, lng, topic) {
+    if (!offered && (topic === "chamber" || topic === "treatment" || topic === "price")) {
+      offered = true;
+      offerPending = true;
+      return text + "\n\n" + offerText(lng);
+    }
+    return text;
+  }
+
   function localAnswer(q) {
     var s = q.toLowerCase();
-    var bn = /[\u0980-\u09FF]/.test(q) || lang === "bn";
-    function has() { for (var i=0;i<arguments.length;i++) if (s.indexOf(arguments[i])>-1) return true; return false; }
-    if (has("chamber","time","kokhon","kobe","সময়","চেম্বার","কখন","saturday","শনিবার","gazipur","গাজীপুর","monno","মন্নু","farabi","ফারাবি","islami","ইসলামী","naya paltan","নয়াপল্টন"))
-      return bn ? "চেম্বারসমূহ:\nফারাবি জেনারেল হাসপাতাল, ধানমন্ডি — শনিবার বিকেল ৪টা–৭টা।\nগ্রিন হাসপাতাল, জয়দেবপুর, গাজীপুর — রবিবার ও মঙ্গলবার বিকেল ৪টা–৭টা।\nমন্নু মেডিকেল কলেজ ও হাসপাতাল, মানিকগঞ্জ — শুক্রবার, সোমবার ও বুধবার (সময় জানতে কল করুন)।\nইসলামী ব্যাংক হাসপাতাল, নয়াপল্টন, রুম ৩০২ — শনিবার ও বৃহস্পতিবার বিকেল ৪টা–৬টা।\nআসার আগে 01913-734526 নম্বরে কল/WhatsApp করে আজকের চেম্বার নিশ্চিত করে নিন।"
-        : "Chambers:\nFarabi General Hospital, Dhanmondi — Saturday 4:00-7:00 PM.\nGreen Hospital, Joydebpur, Gazipur — Sunday & Tuesday 4:00-7:00 PM.\nMonno Medical College & Hospital, Manikganj — Friday, Monday & Wednesday (call to confirm time).\nIslami Bank Hospital, Naya Paltan, Room 302 — Saturday & Thursday 4:00-6:00 PM.\nPlease call/WhatsApp 01913-734526 to confirm today's chamber before visiting.";
-    if (has("appointment","book","serial","অ্যাপয়েন্টমেন্ট","বুক","সিরিয়াল"))
-      return bn ? "অ্যাপয়েন্টমেন্টের জন্য 01913-734526 নম্বরে কল বা WhatsApp করুন, অথবা dr.fatemamirza@gmail.com-এ ইমেইল করুন। কোন চেম্বারে আসতে চান জানালে সময় নিশ্চিত করে দেওয়া হবে।"
-        : "To book an appointment, call or WhatsApp 01913-734526, or email dr.fatemamirza@gmail.com. Tell us which chamber you prefer and we will confirm your time.";
-    if (has("treatment","service","surgery","operation","চিকিৎসা","সার্জারি","অপারেশন","burn","পোড়া","cleft","scar","দাগ","diabetic","ডায়াবেটিক"))
-      return bn ? "ডা. ফাতেমা মির্জার বিশেষ ক্ষেত্র: পোড়া ও পোড়া-পরবর্তী পুনর্গঠন, ক্লেফট সার্জারি, ডায়াবেটিক ফুট ও দীর্ঘমেয়াদি ক্ষত, দাগের চিকিৎসা, স্কিন গ্রাফট ও ফ্ল্যাপ সার্জারি এবং নান্দনিক সার্জারি। বিস্তারিত জানতে Treatments পেজ দেখুন বা WhatsApp করুন 01913-734526।"
-        : "Dr. Fatema Mirza specialises in burn and post-burn reconstruction, cleft surgery, diabetic foot and chronic wound care, scar management, skin grafting and flap surgery, and aesthetic surgery. See the Treatments page or WhatsApp 01913-734526 for details.";
-    if (has("price","cost","fee","koto","taka","খরচ","দাম","ফি","টাকা"))
-      return bn ? "খরচ রোগীর অবস্থা ও পরীক্ষার উপর নির্ভর করে, তাই আগে চেম্বারে দেখানো দরকার। বিস্তারিত জানতে 01913-734526 নম্বরে WhatsApp করুন।"
-        : "Cost depends on your condition and examination, so an in-person consultation is needed first. WhatsApp 01913-734526 for guidance.";
-    if (has("doctor","qualification","degree","member","ডাক্তার","যোগ্যতা","সদস্য","bmdc"))
-      return bn ? "ডা. ফাতেমা মির্জা: MBBS (২০১৭), MS প্লাস্টিক সার্জারি (ঢাকা মেডিকেল কলেজ, ২০২৬), BMDC রেজি. নং 88510। তিনি মন্নু মেডিকেল কলেজ ও হাসপাতালের প্লাস্টিক ও পুনর্গঠনমূলক সার্জারি বিভাগের কনসালট্যান্ট। SOSB, SPSB, ISAPS, BSAPS ও BSBCS-এর সদস্য।"
-        : "Dr. Fatema Mirza: MBBS (2017), MS in Plastic Surgery (Dhaka Medical College, 2026), BMDC Reg. No. 88510. Consultant at Monno Medical College & Hospital. Member of SOSB, SPSB, ISAPS, BSAPS and BSBCS.";
-    if (has("phone","whatsapp","contact","email","যোগাযোগ","ফোন","নম্বর"))
-      return bn ? "যোগাযোগ: কল/WhatsApp 01913-734526, ইমেইল dr.fatemamirza@gmail.com, Facebook: facebook.com/fatemamirza27"
-        : "Contact: call/WhatsApp 01913-734526, email dr.fatemamirza@gmail.com, Facebook: facebook.com/fatemamirza27";
+    var lng = detectLang(q);
+    function has() { for (var i = 0; i < arguments.length; i++) if (s.indexOf(arguments[i]) > -1) return true; return false; }
+    var personal = has("amar", "আমার", "my ", "i have", "ache", "ase", "আছে", "betha", "pain", "problem", "somossa", "সমস্যা", "suffering", "hoyeche", "হয়েছে");
+    var nearest = has("kache", "nearest", "near me", "কাছে", "কোন চেম্বার");
+    if (has("chamber", "kokhon", "kobe", "kothay", "সময়", "চেম্বার", "কখন", "কোথায়", "saturday", "শনিবার", "gazipur", "গাজীপুর", "monno", "মন্নু", "islami", "ইসলামী", "naya paltan", "নয়াপল্টন", "clinic hours", "opening", "when does", "where does")) {
+      var chamberText;
+      if (has("gazipur", "গাজীপুর")) {
+        chamberText = lng === "bn" ? "গ্রিন হাসপাতাল অ্যান্ড ডায়াগনস্টিক ল্যাব, জয়দেবপুর, গাজীপুর — রবিবার ও মঙ্গলবার বিকেল ৪টা–৭টা। আসার আগে 01913-734526 নম্বরে কল/WhatsApp করে আজকের চেম্বার নিশ্চিত করে নিন।"
+          : lng === "roman" ? "Green Hospital and Diagnostic Lab, Joydebpur, Gazipur — Robibar o Mongolbar bikal 4ta–7ta boshen. Asar age 01913-734526 number-e call/WhatsApp kore ajker chamber confirm kore niben."
+          : "Green Hospital & Diagnostic Lab, Joydebpur, Gazipur — Sunday and Tuesday, 4:00–7:00 PM. Please call/WhatsApp 01913-734526 to confirm today's chamber before visiting.";
+      } else if (has("monno", "মন্নু", "manikganj", "মানিকগঞ্জ")) {
+        chamberText = lng === "bn" ? "মন্নু মেডিকেল কলেজ ও হাসপাতাল, মানিকগঞ্জ — শুক্রবার, সোমবার ও বুধবার। সময় নিশ্চিত করতে 01913-734526 নম্বরে কল/WhatsApp করুন।"
+          : lng === "roman" ? "Monno Medical College and Hospital, Manikganj — Shukrobar, Shombar o Budhbar boshen. Time confirm korte 01913-734526 number-e call/WhatsApp korun."
+          : "Monno Medical College & Hospital, Manikganj — Friday, Monday and Wednesday. Please call/WhatsApp 01913-734526 to confirm the time.";
+      } else if (has("islami", "ইসলামী", "naya paltan", "নয়াপল্টন", "dhaka", "ঢাকা")) {
+        chamberText = lng === "bn" ? "ইসলামী ব্যাংক হাসপাতাল, নয়াপল্টন, ঢাকা, রুম ৩০২ — শনিবার ও বৃহস্পতিবার বিকেল ৪টা–৬টা। আসার আগে 01913-734526 নম্বরে কল/WhatsApp করে নিশ্চিত করে নিন।"
+          : lng === "roman" ? "Islami Bank Hospital, Naya Paltan, Dhaka, Room 302 — Shonibar o Brihoshpotibar bikal 4ta–6ta boshen. Asar age 01913-734526 number-e call/WhatsApp kore confirm kore niben."
+          : "Islami Bank Hospital, Naya Paltan, Dhaka, Room 302 — Saturday and Thursday, 4:00–6:00 PM. Please call/WhatsApp 01913-734526 to confirm before visiting.";
+      } else {
+        chamberText = lng === "bn" ? "চেম্বারসমূহ:\nগ্রিন হাসপাতাল, জয়দেবপুর, গাজীপুর — রবিবার ও মঙ্গলবার বিকেল ৪টা–৭টা।\nমন্নু মেডিকেল কলেজ ও হাসপাতাল, মানিকগঞ্জ — শুক্রবার, সোমবার ও বুধবার (সময় জানতে কল করুন)।\nইসলামী ব্যাংক হাসপাতাল, নয়াপল্টন, রুম ৩০২ — শনিবার ও বৃহস্পতিবার বিকেল ৪টা–৬টা।\nআসার আগে 01913-734526 নম্বরে কল/WhatsApp করে আজকের চেম্বার নিশ্চিত করে নিন।"
+          : lng === "roman" ? "Chambers:\nGreen Hospital, Joydebpur, Gazipur — Robibar o Mongolbar bikal 4ta–7ta.\nMonno Medical College and Hospital, Manikganj — Shukrobar, Shombar o Budhbar (time jante call korun).\nIslami Bank Hospital, Naya Paltan, Room 302 — Shonibar o Brihoshpotibar bikal 4ta–6ta.\nAsar age 01913-734526 number-e call/WhatsApp kore ajker chamber confirm kore niben."
+          : "Chambers:\nGreen Hospital, Joydebpur, Gazipur — Sunday & Tuesday 4:00–7:00 PM.\nMonno Medical College & Hospital, Manikganj — Friday, Monday & Wednesday (call to confirm time).\nIslami Bank Hospital, Naya Paltan, Room 302 — Saturday & Thursday 4:00–6:00 PM.\nPlease call/WhatsApp 01913-734526 to confirm today's chamber before visiting.";
+      }
+      return { text: chamberText, topic: "chamber", lng: lng, safe: !nearest };
+    }
+    if (has("price", "cost", "fee", "koto", "taka", "khoroch", "খরচ", "দাম", "ফি", "টাকা", "কত")) {
+      return { topic: "price", lng: lng, safe: true, text: lng === "bn" ? "খরচ রোগীর অবস্থা ও পরীক্ষার উপর নির্ভর করে, তাই সঠিক খরচ বলতে আগে চেম্বারে দেখানো দরকার। চাইলে পরীক্ষার পর পরিকল্পনা অনুযায়ী খরচ জানিয়ে দেওয়া হবে।"
+        : lng === "roman" ? "Khoroch patient-er obostha o porikkhar upor depend kore, tai sothik khoroch bolte age chamber-e dekhano dorkar. Porikkhar por plan onujayi khoroch janiye deya hobe."
+        : "Cost depends on your condition and examination, so an in-person consultation is needed before an exact cost can be given. After examination, the cost can be explained according to the treatment plan." };
+    }
+    if (has("treatment", "service", "surgery", "operation", "চিকিৎসা", "সার্জারি", "অপারেশন", "burn", "পোড়া", "cleft", "scar", "দাগ", "diabetic", "ডায়াবেটিক", "keloid", "contracture", "skin graft", "flap")) {
+      return { topic: "treatment", lng: lng, safe: !personal, text: lng === "bn" ? "ডা. ফাতেমা মির্জার বিশেষ ক্ষেত্র: পোড়া ও পোড়া-পরবর্তী পুনর্গঠন, ক্লেফট সার্জারি, ডায়াবেটিক ফুট ও দীর্ঘমেয়াদি ক্ষত, দাগ ও কেলয়েডের চিকিৎসা, কন্ট্রাকচার, স্কিন গ্রাফট ও ফ্ল্যাপ সার্জারি এবং নান্দনিক সার্জারি।"
+        : lng === "roman" ? "Dr. Fatema Mirza-r special area: burn o post-burn reconstruction, cleft surgery, diabetic foot o chronic wound, scar o keloid management, contracture, skin graft o flap surgery, ar aesthetic surgery."
+        : "Dr. Fatema Mirza specialises in burn and post-burn reconstruction, cleft surgery, diabetic foot and chronic wound care, scar and keloid management, contracture treatment, skin grafting and flap surgery, and aesthetic surgery." };
+    }
+    if (has("doctor", "qualification", "degree", "member", "ডাক্তার", "যোগ্যতা", "সদস্য", "bmdc", "experience", "অভিজ্ঞতা")) {
+      return { topic: "doctor", lng: lng, safe: true, text: lng === "bn" ? "ডা. ফাতেমা মির্জা: MBBS (২০১৭), MS প্লাস্টিক সার্জারি (ঢাকা মেডিকেল কলেজ, ২০২৬), BMDC রেজি. নং 88510। তিনি মন্নু মেডিকেল কলেজ ও হাসপাতালের প্লাস্টিক ও পুনর্গঠনমূলক সার্জারি বিভাগের কনসালট্যান্ট। SOSB, SPSB, ISAPS, BSAPS ও BSBCS-এর সদস্য।"
+        : lng === "roman" ? "Dr. Fatema Mirza: MBBS (2017), MS Plastic Surgery (Dhaka Medical College, 2026), BMDC Reg. No. 88510. Tini Monno Medical College and Hospital-er Plastic and Reconstructive Surgery department-er Consultant. SOSB, SPSB, ISAPS, BSAPS o BSBCS-er member."
+        : "Dr. Fatema Mirza: MBBS (2017), MS in Plastic Surgery (Dhaka Medical College, 2026), BMDC Reg. No. 88510. Consultant at Monno Medical College & Hospital. Member of SOSB, SPSB, ISAPS, BSAPS and BSBCS." };
+    }
+    if (has("phone", "whatsapp", "contact", "email", "যোগাযোগ", "ফোন", "নম্বর", "number")) {
+      return { topic: "contact", lng: lng, safe: true, text: lng === "bn" ? "যোগাযোগ: কল/WhatsApp 01913-734526, ইমেইল dr.fatemamirza@gmail.com, Facebook: facebook.com/fatemamirza27"
+        : lng === "roman" ? "Jogajog: call/WhatsApp 01913-734526, email dr.fatemamirza@gmail.com, Facebook: facebook.com/fatemamirza27"
+        : "Contact: call/WhatsApp 01913-734526, email dr.fatemamirza@gmail.com, Facebook: facebook.com/fatemamirza27" };
+    }
     return null;
+  }
+
+  function bookingText(lng, key, d) {
+    var B = {
+      en: { name: "Of course. May I have the patient's full name, please?", phone: "Thank you. What is the patient's mobile or WhatsApp number?", badPhone: "Please share a valid mobile or WhatsApp number so the team can confirm the time.", chamber: "Which chamber would you prefer: Gazipur (Green Hospital), Manikganj (Monno Medical College), or Dhaka Naya Paltan (Islami Bank Hospital)?", day: "Which day or date would you prefer?", problem: "Briefly, what problem would the patient like to consult about?", confirm: "Please confirm: " + (d ? d.name + ", " + d.phone + ", " + d.chamber + ", " + d.day + ", problem: " + d.problem : "") + ". Shall I submit this appointment request?", done: "Thank you. Your appointment request has been received. Our team will call or WhatsApp you to confirm the exact time.", fail: "Sorry, the request could not be saved just now. Please WhatsApp 01913-734526 and we will arrange it directly.", cancel: "No problem, I have cancelled that. How else may I help you?", no: "No problem at all. Please let me know if you need any other information." },
+      bn: { name: "অবশ্যই। রোগীর পুরো নামটি জানাবেন, অনুগ্রহ করে?", phone: "ধন্যবাদ। রোগীর মোবাইল বা WhatsApp নম্বরটি জানাবেন?", badPhone: "অনুগ্রহ করে সঠিক মোবাইল বা WhatsApp নম্বরটি দিন, যাতে টিম সময় নিশ্চিত করতে পারে।", chamber: "কোন চেম্বারে আসতে চান: গাজীপুর (গ্রিন হাসপাতাল), মানিকগঞ্জ (মন্নু মেডিকেল কলেজ), নাকি ঢাকা নয়াপল্টন (ইসলামী ব্যাংক হাসপাতাল)?", day: "কোন দিন বা তারিখে আসতে চান?", problem: "সংক্ষেপে জানাবেন, রোগী কোন সমস্যার জন্য পরামর্শ নিতে চান?", confirm: "অনুগ্রহ করে নিশ্চিত করুন: " + (d ? d.name + ", " + d.phone + ", " + d.chamber + ", " + d.day + ", সমস্যা: " + d.problem : "") + "। আমি কি অ্যাপয়েন্টমেন্টের অনুরোধটি জমা দেব?", done: "ধন্যবাদ। আপনার অ্যাপয়েন্টমেন্টের অনুরোধটি পৌঁছেছে। আমাদের টিম কল বা WhatsApp করে সঠিক সময় নিশ্চিত করবে।", fail: "দুঃখিত, অনুরোধটি এখন সংরক্ষণ করা যায়নি। অনুগ্রহ করে 01913-734526 নম্বরে WhatsApp করুন, আমরা সরাসরি ব্যবস্থা করব।", cancel: "ঠিক আছে, বাতিল করে দিয়েছি। আর কীভাবে সাহায্য করতে পারি?", no: "কোনো সমস্যা নেই। অন্য কোনো তথ্য লাগলে জানাবেন।" },
+      roman: { name: "Obosshoi. Patient-er full name-ta janaben, please?", phone: "Dhonnobad. Patient-er mobile ba WhatsApp number-ta janaben?", badPhone: "Please sothik mobile ba WhatsApp number-ta din, jate team time confirm korte pare.", chamber: "Kon chamber-e aste chan: Gazipur (Green Hospital), Manikganj (Monno Medical College), naki Dhaka Naya Paltan (Islami Bank Hospital)?", day: "Kon din ba date-e aste chan?", problem: "Short-e janaben, patient kon problem-er jonno consultation nite chan?", confirm: "Please confirm korun: " + (d ? d.name + ", " + d.phone + ", " + d.chamber + ", " + d.day + ", problem: " + d.problem : "") + ". Ami ki appointment request-ti submit kore dibo?", done: "Dhonnobad. Apnar appointment request-ti poucheche. Amader team call ba WhatsApp kore exact time confirm korbe.", fail: "Sorry, request-ti ekhon save kora jay nai. Please 01913-734526 number-e WhatsApp korun, amra direct arrange kore dibo.", cancel: "Thik ache, cancel kore diyechi. Ar kivabe help korte pari?", no: "Kono problem nai. Onno kono info lagle janaben." }
+    };
+    return (B[lng] || B.en)[key];
+  }
+  function startBooking(lng) {
+    booking = { step: "name", lng: lng, data: {} };
+    offerPending = false;
+    botSay(bookingText(lng, "name"));
+  }
+  function bookingStep(q) {
+    var lng = booking.lng;
+    var s = q.trim();
+    if (/^(cancel|stop|বাতিল|batil)$/i.test(s)) { booking = null; botSay(bookingText(lng, "cancel")); return; }
+    if (booking.step === "name") { booking.data.name = s.slice(0, 120); booking.step = "phone"; botSay(bookingText(lng, "phone")); return; }
+    if (booking.step === "phone") {
+      if (s.replace(/\D/g, "").length < 7 || s.replace(/\D/g, "").length > 15) { botSay(bookingText(lng, "badPhone")); return; }
+      booking.data.phone = s.slice(0, 40); booking.step = "chamber"; botSay(bookingText(lng, "chamber")); return;
+    }
+    if (booking.step === "chamber") { booking.data.chamber = s.slice(0, 160); booking.step = "day"; botSay(bookingText(lng, "day")); return; }
+    if (booking.step === "day") { booking.data.day = s.slice(0, 80); booking.step = "problem"; botSay(bookingText(lng, "problem")); return; }
+    if (booking.step === "problem") { booking.data.problem = s.slice(0, 500); booking.step = "confirm"; botSay(bookingText(lng, "confirm", booking.data)); return; }
+    if (booking.step === "confirm") {
+      if (!/^(yes|y|ok|okay|ha|hae|ji|confirm|হ্যাঁ|জি|ঠিক আছে|দেন|দিন|diye din|din|submit)/i.test(s)) { booking = null; botSay(bookingText(lng, "cancel")); return; }
+      var payload = { name: booking.data.name, phone: booking.data.phone, chamber: booking.data.chamber, day: booking.data.day, problem: booking.data.problem, source: "chatbot" };
+      booking = null;
+      var typing = addMsg(t.typing, "bot");
+      var ctrl = window.AbortController ? new AbortController() : null;
+      var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 8000);
+      fetch("/api/appointments", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload), signal: ctrl ? ctrl.signal : undefined })
+        .then(function (r) { return r.json().then(function (j) { return r.ok && j && j.ok; }); })
+        .then(function (ok) { clearTimeout(timer); typing.textContent = bookingText(lng, ok ? "done" : "fail"); history.push({ r: "bot", t: typing.textContent }); msgs.scrollTop = msgs.scrollHeight; })
+        .catch(function () { clearTimeout(timer); typing.textContent = bookingText(lng, "fail"); history.push({ r: "bot", t: typing.textContent }); msgs.scrollTop = msgs.scrollHeight; });
+    }
   }
 
   function ask(q) {
@@ -125,28 +224,22 @@
     if (!q) return;
     addMsg(q, "me");
     history.push({ r: "me", t: q });
+    if (booking) { bookingStep(q); return; }
+    var lng = detectLang(q);
+    var s = q.toLowerCase();
+    if (offerPending && /^(yes|y|ok|okay|ha|hae|ji|হ্যাঁ|জি|ঠিক আছে|দেন|দিন|diye din|din|please|chaile din)/i.test(s)) { startBooking(lng === "en" && lang === "bn" ? "bn" : lng); return; }
+    if (offerPending && /^(no|na|lagbe na|না|নাহ)/i.test(s)) { offerPending = false; botSay(bookingText(lng, "no")); return; }
+    offerPending = false;
+    var wantsPrice = /(price|cost|fee|koto|khoroch|খরচ|ফি|কত)/.test(s);
+    var wantsBooking = t.quick.indexOf(q) > -1 && /(book|appointment|বুক|অ্যাপয়েন্টমেন্ট)/.test(s) || /(appointment|serial|অ্যাপয়েন্টমেন্ট|সিরিয়াল)/.test(s) && /(chai|book|korbo|korben|din|diye|nibo|nebo|want|need|please|চাই|করব|দিন|নেব|নিব)/.test(s) || /^(book appointment|appointment|অ্যাপয়েন্টমেন্ট বুক করুন)$/i.test(s);
+    if (wantsBooking && !wantsPrice) { startBooking(lng); return; }
     var local = localAnswer(q);
-    // Quick-button taps are known topics: answer instantly, no network wait.
-    if (local && t.quick.indexOf(q) > -1) {
-      addMsg(local, "bot");
-      history.push({ r: "bot", t: local });
-      return;
-    }
+    if (local && local.safe) { botSay(withOffer(local.text, local.lng, local.topic)); return; }
     var typing = addMsg(t.typing, "bot");
     var done = false;
-    // If the AI is slow and we already know this topic, show the known
-    // answer after 4s instead of leaving the visitor staring at Typing...
-    var slowTimer = setTimeout(function () {
-      if (!done && local) {
-        typing.textContent = local;
-        msgs.scrollTop = msgs.scrollHeight;
-      }
-    }, 4000);
     var ctrl = window.AbortController ? new AbortController() : null;
-    var hardTimer = setTimeout(function () {
-      if (ctrl) ctrl.abort();
-    }, 15000);
     function finish(a) {
+      if (done) return;
       done = true;
       clearTimeout(slowTimer);
       clearTimeout(hardTimer);
@@ -154,21 +247,23 @@
       history.push({ r: "bot", t: a });
       msgs.scrollTop = msgs.scrollHeight;
     }
+    // Known topic but AI path chosen (personal/nearest): never wait past 2.5s.
+    var slowTimer = setTimeout(function () {
+      if (!done && local) {
+        if (ctrl) ctrl.abort();
+        finish(withOffer(local.text, local.lng, local.topic));
+      }
+    }, 2500);
+    var hardTimer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 9000);
     fetch("/api/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ q: q, history: history.slice(0, -1) }),
+      body: JSON.stringify({ q: q, history: history.slice(-7, -1) }),
       signal: ctrl ? ctrl.signal : undefined,
     })
-      .then(function (r) {
-        return r.json();
-      })
-      .then(function (j) {
-        finish((j && j.a) || local || t.fallback);
-      })
-      .catch(function () {
-        finish(local || t.fallback);
-      });
+      .then(function (r) { return r.json(); })
+      .then(function (j) { finish((j && j.a) || (local ? withOffer(local.text, local.lng, local.topic) : t.fallback)); })
+      .catch(function () { finish(local ? withOffer(local.text, local.lng, local.topic) : t.fallback); });
   }
 
   t.quick.forEach(function (label) {
@@ -184,6 +279,7 @@
   wrap.querySelector(".fm-chat-btn").addEventListener("click", function () {
     box.classList.toggle("open");
     if (box.classList.contains("open")) {
+      warmChat();
       if (!greeted) {
         greeted = true;
         addMsg(t.hello, "bot");
@@ -200,6 +296,7 @@
   function openChat() {
     greet.classList.remove("show");
     box.classList.add("open");
+    warmChat();
     if (!greeted) { greeted = true; addMsg(t.hello, "bot"); }
     setTimeout(function () { input.focus(); }, 60);
   }
