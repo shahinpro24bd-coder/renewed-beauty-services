@@ -1368,8 +1368,13 @@ html[lang="bn"] body p,html[lang="bn"] body li{line-height:1.8}
             // Create WhatsApp URL
             const whatsappURL = `https://api.whatsapp.com/send?phone=${phoneNumber}&text=${encodedMessage}`;
             
+            // Save to admin Appointment Requests (form booking)
+            try {
+                var apptApi = location.hostname.endsWith('pages.dev') ? 'https://drfatemamirza.vercel.app/api/appointments' : '/api/appointments';
+                fetch(apptApi, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: name, phone: phone, chamber: 'Appointment form', day: date || '', problem: message || '', source: 'form' }) }).catch(function(){});
+            } catch (e) {}
             // Show success notification
-            showNotification('Redirecting you to WhatsApp...', 'success');
+            showNotification('Appointment request received. Redirecting you to WhatsApp...', 'success');
             
             // Open WhatsApp in a new tab after a short delay
             setTimeout(() => {
