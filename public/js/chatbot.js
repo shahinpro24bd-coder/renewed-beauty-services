@@ -255,15 +255,42 @@
       }
     }, 2500);
     var hardTimer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 9000);
+    var partial = "";
     fetch("/api/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ q: q, history: history.slice(-7, -1) }),
+      body: JSON.stringify({ q: q, history: history.slice(-7, -1), stream: true }),
       signal: ctrl ? ctrl.signal : undefined,
     })
-      .then(function (r) { return r.json(); })
-      .then(function (j) { finish((j && j.a) || (local ? withOffer(local.text, local.lng, local.topic) : t.fallback)); })
-      .catch(function () { finish(local ? withOffer(local.text, local.lng, local.topic) : t.fallback); });
+      .then(function (r) {
+        var type = r.headers && r.headers.get ? (r.headers.get("content-type") || "") : "";
+        if (type.indexOf("text/plain") > -1 && r.body && r.body.getReader) {
+          var reader = r.body.getReader();
+          var decoder = new TextDecoder();
+          function pump() {
+            return reader.read().then(function (res) {
+              if (res.done) {
+                finish(partial.trim() || (local ? withOffer(local.text, local.lng, local.topic) : t.fallback));
+                return;
+              }
+              partial += decoder.decode(res.value, { stream: true });
+              if (partial.trim()) {
+                clearTimeout(slowTimer);
+                typing.textContent = partial;
+                msgs.scrollTop = msgs.scrollHeight;
+              }
+              return pump();
+            });
+          }
+          return pump();
+        }
+        return r.json().then(function (j) {
+          finish((j && j.a) || (local ? withOffer(local.text, local.lng, local.topic) : t.fallback));
+        });
+      })
+      .catch(function () {
+        finish(partial.trim() || (local ? withOffer(local.text, local.lng, local.topic) : t.fallback));
+      });
   }
 
   t.quick.forEach(function (label) {

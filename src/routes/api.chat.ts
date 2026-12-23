@@ -35,6 +35,7 @@ export const Route = createFileRoute("/api/chat")({
           const data = (await request.json()) as {
             q?: string;
             history?: { r: string; t: string }[];
+            stream?: boolean;
           };
           const q = String(data.q ?? "").slice(0, 1000).trim();
           if (!q) return json({ a: "", fallback: true });
@@ -71,6 +72,80 @@ export const Route = createFileRoute("/api/chat")({
           const prompt = `${RULES}\nWEBSITE KNOWLEDGE:\n${KB}\nCONVERSATION:\n${hist}\nUser: ${q}\nAssistant:`;
 
           const key = process.env["GEMINI_API_KEY"];
+          if (key && data.stream) {
+            const r = await fetch(
+              "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:streamGenerateContent?alt=sse",
+              {
+                method: "POST",
+                signal: AbortSignal.timeout(15000),
+                headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+                body: JSON.stringify({
+                  contents: [{ parts: [{ text: prompt }] }],
+                  generationConfig: { temperature: 0.55, maxOutputTokens: 180 },
+                }),
+              },
+            );
+            if (!r.ok || !r.body) return json({ a: "", fallback: true });
+            const reader = r.body.getReader();
+            const decoder = new TextDecoder();
+            const encoder = new TextEncoder();
+            let buffer = "";
+            let full = "";
+            let emitted = 0;
+            const stream = new ReadableStream({
+              async pull(controller) {
+                const { done, value } = await reader.read();
+                if (done) {
+                  const m = full.match(/\[\[BOOK:(\{[\s\S]*?\})\]\]/);
+                  if (m) {
+                    try {
+                      const d = JSON.parse(m[1]);
+                      if (d.name && String(d.phone ?? "").replace(/\D/g, "").length >= 7) {
+                        await saveAppointment({
+                          name: String(d.name).slice(0, 120),
+                          phone: String(d.phone).slice(0, 40),
+                          chamber: String(d.chamber ?? "").slice(0, 160),
+                          day: String(d.day ?? "").slice(0, 80),
+                          problem: String(d.problem ?? "").slice(0, 500),
+                          source: "chatbot",
+                        });
+                      }
+                    } catch {}
+                  }
+                  controller.close();
+                  return;
+                }
+                buffer += decoder.decode(value, { stream: true });
+                const lines = buffer.split("\n");
+                buffer = lines.pop() ?? "";
+                for (const line of lines) {
+                  if (!line.startsWith("data:")) continue;
+                  try {
+                    const j: any = JSON.parse(line.slice(5).trim());
+                    const part =
+                      j?.candidates?.[0]?.content?.parts?.map((x: any) => x.text).join("") ?? "";
+                    if (part) full += part.replace(/\*\*/g, "");
+                  } catch {}
+                }
+                const markerAt = full.indexOf("[[BOOK:");
+                const visible = markerAt >= 0 ? full.slice(0, markerAt) : full;
+                if (visible.length > emitted) {
+                  controller.enqueue(encoder.encode(visible.slice(emitted)));
+                  emitted = visible.length;
+                }
+              },
+              cancel() {
+                reader.cancel().catch(() => {});
+              },
+            });
+            return new Response(stream, {
+              headers: {
+                "Content-Type": "text/plain; charset=utf-8",
+                "Cache-Control": "no-store",
+                "X-Accel-Buffering": "no",
+              },
+            });
+          }
           if (key) {
             const r = await fetch(
               "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
@@ -80,7 +155,7 @@ export const Route = createFileRoute("/api/chat")({
                 headers: { "Content-Type": "application/json", "x-goog-api-key": key },
                 body: JSON.stringify({
                   contents: [{ parts: [{ text: prompt }] }],
-                  generationConfig: { temperature: 0.55, maxOutputTokens: 220 },
+                  generationConfig: { temperature: 0.55, maxOutputTokens: 180 },
                 }),
               },
             );

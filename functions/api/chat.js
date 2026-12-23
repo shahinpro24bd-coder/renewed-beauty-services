@@ -21,12 +21,15 @@ export async function onRequestPost({ request }) {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body,
-      signal: AbortSignal.timeout(9000),
+      signal: AbortSignal.timeout(15000),
     });
-    const text = await r.text();
-    return new Response(text, {
+    return new Response(r.body, {
       status: r.status,
-      headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
+      headers: {
+        "Content-Type": r.headers.get("content-type") || "application/json",
+        "Cache-Control": "no-store",
+        "X-Accel-Buffering": "no",
+      },
     });
   } catch {
     return json({ a: "", fallback: true });
