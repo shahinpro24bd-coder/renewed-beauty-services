@@ -309,24 +309,39 @@ function Editor({ onSignOut }: { onSignOut: () => void }) {
 
   return (
     <div className="flex h-dvh min-h-0 flex-col bg-muted"><style>{`
-header{position:sticky;top:0;z-index:2000;display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;padding:.7rem 1rem!important;background:#16263f!important;color:#f8f9fa!important;box-shadow:0 6px 20px rgba(0,0,0,.25);border:0!important}
-header span{color:#f8f9fa!important}header .text-sm.font-semibold{font-size:16px;font-weight:400}
-header button{background:transparent!important;color:#f8f9fa!important;border:1px solid #f8f9fa!important;border-radius:6px!important;padding:4px 10px!important;font-size:14px}
-header button:hover{background:#f8f9fa!important;color:#212529!important}
-header button:disabled{opacity:.5}
-header select{background:#fff!important;border-radius:6px!important;padding:4px 10px!important;color:#212529!important;border:1px solid #dee2e6!important;font-size:14px}
-header a{color:#f8f9fa!important;border:1px solid rgba(243,210,122,.6);border-radius:6px;padding:4px 10px;font-size:14px;text-decoration:none}
-aside{display:none!important}
-header .save-btn{background:#c9a227!important;border-color:#c9a227!important;color:#16263f!important;font-weight:700;padding:4px 24px!important}
-header .save-btn:hover{background:#b08a2e!important;color:#fff!important}
-.cms-title{margin-right:auto;display:flex;flex-direction:column;line-height:1.2}
-.cms-title small{opacity:.65;font-size:.75rem}
-header{gap:.6rem!important;padding:.7rem 1rem!important;min-height:56px}
-header button,header a{font-size:.875rem!important;line-height:1.5;padding:.25rem .5rem!important;border-radius:.375rem!important;height:auto!important}
-.cms-page-select{background:transparent;color:#f3d27a;border:0;font:inherit;font-weight:700;cursor:pointer;margin-left:.4rem}
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600;700&display=swap');
+body{font-family:Inter,system-ui,sans-serif}
+header{position:sticky;top:0;z-index:2000;display:flex;flex-wrap:wrap;align-items:center;gap:.7rem;padding:.9rem 1.4rem!important;background:linear-gradient(120deg,#0b1626,#16263f 55%,#1d3357)!important;color:#f8f9fa!important;box-shadow:0 18px 45px rgba(11,22,38,.45),inset 0 -1px 0 rgba(243,210,122,.45);border:0!important}
+header span{color:#f8f9fa!important}
+header button{background:rgba(255,255,255,.06)!important;color:#f8f9fa!important;border:1px solid rgba(243,210,122,.4)!important;border-radius:999px!important;padding:.45rem 1.1rem!important;font-size:.875rem;font-weight:600;backdrop-filter:blur(8px);transition:all .25s}
+header button:hover{background:rgba(243,210,122,.18)!important;border-color:#f3d27a!important;transform:translateY(-1px)}
+header button:disabled{opacity:.45;transform:none}
+header a{color:#f8f9fa!important;border:1px solid rgba(243,210,122,.4);border-radius:999px;padding:.45rem 1.1rem;font-size:.875rem;font-weight:600;text-decoration:none;background:rgba(255,255,255,.06)}
+header a:hover{background:rgba(243,210,122,.18)}
+header .save-btn{background:linear-gradient(135deg,#f3d27a,#c9a227 60%,#a9871d)!important;border:0!important;color:#16263f!important;font-weight:800;padding:.55rem 1.8rem!important;box-shadow:0 10px 28px rgba(201,162,39,.45)}
+header .save-btn:hover{box-shadow:0 14px 34px rgba(201,162,39,.6);color:#0b1626!important}
+.cms-title{margin-right:auto;display:flex;flex-direction:column;line-height:1.25}
+.cms-title>span{font-family:'Playfair Display',serif;font-size:1.25rem;letter-spacing:.3px}
+.cms-title strong{color:#f3d27a}
+.cms-title small{opacity:.7;font-size:.75rem;letter-spacing:.4px}
+.cms-page-select{background:rgba(255,255,255,.08);color:#f3d27a;border:1px solid rgba(243,210,122,.4);border-radius:999px;font:inherit;font-size:.85rem;font-weight:700;cursor:pointer;margin-left:.6rem;padding:.25rem .7rem}
 .cms-page-select option{color:#16263f}
-header .cms-lang{border:0!important;color:#f3d27a!important;padding:.1rem .3rem!important;font-size:.8rem!important}
-.cms-note{font-size:.8rem;color:#f3d27a}
+header .cms-lang{color:#f3d27a!important;font-size:.8rem!important;padding:.35rem .8rem!important}
+.cms-note{font-size:.8rem;color:#f3d27a;background:rgba(243,210,122,.12);border:1px solid rgba(243,210,122,.35);padding:.4rem .9rem;border-radius:999px}
+.feature-bar{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;padding:.8rem 1.4rem;background:linear-gradient(180deg,#fffdf7,#fbf3df);border-bottom:1px solid #eadfbc;box-shadow:0 8px 24px rgba(22,38,63,.07)}
+.feature-bar .tab{border:1px solid #eadfbc;background:#fff;color:#16263f;border-radius:999px;padding:.45rem 1.1rem;font-size:.85rem;font-weight:600;cursor:pointer;transition:all .25s}
+.feature-bar .tab:hover{border-color:#c9a227;transform:translateY(-1px);box-shadow:0 8px 20px rgba(201,162,39,.25)}
+.feature-bar .tab.active{background:linear-gradient(135deg,#16263f,#24365a);color:#f3d27a;border-color:#16263f;box-shadow:0 10px 24px rgba(22,38,63,.35)}
+.feature-bar .stat{margin-left:auto;display:flex;gap:.6rem;flex-wrap:wrap}
+.feature-bar .chip{background:#fff;border:1px solid #eadfbc;border-radius:14px;padding:.45rem .9rem;font-size:.78rem;color:#5b6577;box-shadow:0 6px 16px rgba(22,38,63,.06)}
+.feature-bar .chip b{color:#16263f;font-size:.95rem}
+aside{background:linear-gradient(180deg,#fffdf7,#fbf3df)!important;border-left:1px solid #eadfbc!important;padding:22px!important;width:310px!important}
+aside h2{font-family:'Playfair Display',serif;font-size:1.15rem;color:#16263f}
+aside li{background:#fff;border:1px solid #eadfbc!important;border-radius:18px!important;padding:12px!important;box-shadow:0 14px 32px rgba(22,38,63,.09);transition:all .25s}
+aside li:hover{transform:translateY(-3px);box-shadow:0 20px 40px rgba(22,38,63,.14);border-color:#c9a227!important}
+aside img{border-radius:12px!important;height:130px!important}
+aside button{background:linear-gradient(135deg,#16263f,#24365a)!important;color:#f3d27a!important;border-radius:999px!important;font-weight:700;border:0!important}
+iframe{background:#fff}
 `}</style>
       <header className="cms-toolbar">
         <Button type="button" size="sm" onClick={() => setShowAppts(true)}>Appointments</Button>
@@ -349,6 +364,16 @@ header .cms-lang{border:0!important;color:#f3d27a!important;padding:.1rem .3rem!
         <Button type="button" onClick={onSignOut} size="sm">Sign out</Button>
       </header>
 
+      <div className="feature-bar">
+        {PAGES.map((p) => (
+          <button key={p.slug} type="button" className={"tab" + (page === p.slug ? " active" : "")} onClick={() => switchTo({ page: p.slug })}>{p.label}</button>
+        ))}
+        <div className="stat">
+          <span className="chip"><b>{images.length}</b> images</span>
+          <span className="chip"><b>{dirtyCount}</b> unsaved edits</span>
+          <span className="chip">Save = <b>worldwide live</b></span>
+        </div>
+      </div>
       <div className="flex min-h-0 flex-1">
         <iframe
           ref={frameRef}
