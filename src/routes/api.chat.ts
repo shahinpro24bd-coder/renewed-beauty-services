@@ -84,7 +84,7 @@ export const Route = createFileRoute("/api/chat")({
             .join("\n");
           const replyLang = /[\u0980-\u09FF]/.test(q)
             ? "Bangla script only"
-            : /\b(amar|ami|apni|apu|kokhon|kobe|kothay|koto|chai|hobe|boshen|dag|pora|betha|somossa|ache|ase|naki|lagbe|korbo|kivabe|khoroch|tension|ki korbo|ki korle)\b/i.test(q)
+            : /\b(hmm+|accha|achha|thik|bujhlam|bujhi|ken|keno|rag|birokto|faltu|bokachoda|shala|ha|hya|ji|jee|din|den|diye|lagbe|chai|amar|ami|apni|apu|bhai|kokhon|kobe|kothay|koto|hobe|boshen|bosen|dag|pora|betha|jala|gha|fola|rokto|bhoy|chinta|kosto|somossa|ache|ase|naki|korbo|koren|kivabe|khoroch|tension|taratarai|taratare|joruri|serial|dhonnobad|salam|assalamu|dekhi|janai|obosshoi|raji|cholbe|asbo|jabo|bolen|shunen|na|nah|batil|cancel ken)\b/i.test(q)
               ? "Roman Bangla only"
               : "English only";
           const prompt = `${RULES}\nREPLY LANGUAGE FOR THIS MESSAGE: ${replyLang}.\nWEBSITE KNOWLEDGE:\n${KB}\nCONVERSATION:\n${hist}\nUser: ${q}\nAssistant:`;
