@@ -140,7 +140,7 @@
   function detectLang(q) {
     if (/[\u0980-\u09FF]/.test(q)) return "bn";
     var s = " " + q.toLowerCase() + " ";
-    var roman = [" apu", " amar", " ami", " apni", " kokhon", " kobe", " kothay", " koto", " chai", " hobe", " boshen", " bosen", " dag", " pora", " betha", " somossa", " janaben", " bolen", " ache", " ase", " naki", " diye", " din", " lagbe", " korbo", " kivabe", " ki ki", " chamber e", " gazipur e", " somoy", " khoroch", " taka", " serial", " ha ", " ji "];
+    var roman = [" apu", " amar", " ami", " apni", " kokhon", " kobe", " kothay", " koto", " chai", " hobe", " boshen", " bosen", " dag", " pora", " betha", " somossa", " janaben", " bolen", " ache", " ase", " naki", " diye", " din", " lagbe", " korbo", " kivabe", " ki ki", " chamber e", " gazipur e", " somoy", " khoroch", " taka", " serial", " ha ", " ji ", " hmm", " accha", " thik", " bujhlam", " rag", " birokto", " faltu", " ken ", " keno", " taratari", " joruri", " dhonnobad", " betha", " jala", " gha", " fola", " rokto", " bhoy", " chinta", " kosto", " serial", " lagbe", " chai", " din", " den", " koren", " hobe", " asbo", " jabo", " dekhi", " janai", " salam", " bhai", " apu"];
     for (var i = 0; i < roman.length; i++) if (s.indexOf(roman[i]) > -1) return "roman";
     return "en";
   }
@@ -234,8 +234,8 @@
     if (booking.step === "day") { booking.data.day = s.slice(0, 80); booking.step = "problem"; botSay(bookingText(lng, "problem")); return; }
     if (booking.step === "problem") { booking.data.problem = s.slice(0, 500); booking.step = "confirm"; botSay(bookingText(lng, "confirm", booking.data)); return; }
     if (booking.step === "confirm") {
-      if (/^(no|na|nah|না|নাহ|cancel|batil|বাতিল|lagbe na|chai na)/i.test(s)) { booking = null; botSay(bookingText(lng, "cancel")); return; }
-      if (!/(yes|ok|ha|ji|confirm|submit|din|diye|thik|হ্যাঁ|জি|ঠিক|দিন|দেন|করুন|করেন)/i.test(s)) {
+      if (/^(no|nah|na na|না|নাহ|cancel|batil|বাতিল|lagbe na|chai na|dorkar nai|ekhon na|bad din|thak lagbe na)/i.test(s)) { booking = null; botSay(bookingText(lng, "cancel")); return; }
+      if (!/(yes|ok|ha|hya|ji|jee|confirm|submit|din|den|diye|thik|accha|achha|obosshoi|raji|cholbe|koren|korun|kore din|hobe|inshallah|হ্যাঁ|জি|ঠিক|দিন|দেন|করুন|করেন|অবশ্যই|রাজি|চলবে|আচ্ছা)/i.test(s)) {
         botSay(lng === "bn" ? "দুঃখিত, ঠিক বুঝতে পারিনি। অ্যাপয়েন্টমেন্টটি কি সাবমিট করে দেব? হ্যাঁ হলে 'হ্যাঁ' লিখুন, না হলে 'না' লিখুন।" : lng === "roman" ? "Sorry, thik bujhte pari nai. Appointment-ti ki submit kore dibo? Ha hole 'ha' likhun, na hole 'na' likhun." : "Sorry, I did not quite understand. Shall I submit this appointment? Please reply yes or no.");
         return;
       }
@@ -259,8 +259,8 @@
     if (booking) { bookingStep(q); return; }
     var lng = detectLang(q);
     var s = q.toLowerCase();
-    if (offerPending && /(yes|ok|ha|ji|din|diye|please|chaile|হ্যাঁ|জি|দিন|দেন|চাই)/i.test(s) && !/^(no|na|না)/i.test(s)) { startBooking(lng === "en" && lang === "bn" ? "bn" : lng); return; }
-    if (offerPending && /^(no|na|lagbe na|না|নাহ)/i.test(s)) { offerPending = false; botSay(bookingText(lng, "no")); return; }
+    if (offerPending && /(yes|ok|ha|hya|ji|jee|din|den|diye|please|chaile|chai|lagbe|accha|achha|thik|obosshoi|raji|serial|appointment|হ্যাঁ|জি|দিন|দেন|চাই|লাগবে|আচ্ছা|ঠিক|অবশ্যই)/i.test(s) && !/^(no|nah|না|নাহ|lagbe na|chai na)/i.test(s)) { startBooking(lng === "en" && lang === "bn" ? "bn" : lng); return; }
+    if (offerPending && /^(no|nah|lagbe na|chai na|dorkar nai|ekhon na|না|নাহ)/i.test(s)) { offerPending = false; botSay(bookingText(lng, "no")); return; }
     offerPending = false;
     var wantsPrice = /(price|cost|fee|koto|khoroch|খরচ|ফি|কত)/.test(s);
     var wantsBooking = t.quick.indexOf(q) > -1 && /(book|appointment|বুক|অ্যাপয়েন্টমেন্ট)/.test(s) || /(appointment|serial|অ্যাপয়েন্টমেন্ট|সিরিয়াল)/.test(s) && /(chai|book|korbo|korben|din|diye|nibo|nebo|want|need|please|চাই|করব|দিন|নেব|নিব)/.test(s) || /^(book appointment|appointment|অ্যাপয়েন্টমেন্ট বুক করুন)$/i.test(s);
