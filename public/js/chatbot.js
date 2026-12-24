@@ -234,7 +234,11 @@
     if (booking.step === "day") { booking.data.day = s.slice(0, 80); booking.step = "problem"; botSay(bookingText(lng, "problem")); return; }
     if (booking.step === "problem") { booking.data.problem = s.slice(0, 500); booking.step = "confirm"; botSay(bookingText(lng, "confirm", booking.data)); return; }
     if (booking.step === "confirm") {
-      if (!/(yes|ok|ha|ji|confirm|submit|din|diye|thik|হ্যাঁ|জি|ঠিক|দিন|দেন|করুন|করেন)/i.test(s) || /^(no|na|না|cancel|batil)/i.test(s)) { booking = null; botSay(bookingText(lng, "cancel")); return; }
+      if (/^(no|na|nah|না|নাহ|cancel|batil|বাতিল|lagbe na|chai na)/i.test(s)) { booking = null; botSay(bookingText(lng, "cancel")); return; }
+      if (!/(yes|ok|ha|ji|confirm|submit|din|diye|thik|হ্যাঁ|জি|ঠিক|দিন|দেন|করুন|করেন)/i.test(s)) {
+        botSay(lng === "bn" ? "দুঃখিত, ঠিক বুঝতে পারিনি। অ্যাপয়েন্টমেন্টটি কি সাবমিট করে দেব? হ্যাঁ হলে 'হ্যাঁ' লিখুন, না হলে 'না' লিখুন।" : lng === "roman" ? "Sorry, thik bujhte pari nai. Appointment-ti ki submit kore dibo? Ha hole 'ha' likhun, na hole 'na' likhun." : "Sorry, I did not quite understand. Shall I submit this appointment? Please reply yes or no.");
+        return;
+      }
       var payload = { name: booking.data.name, phone: booking.data.phone, chamber: booking.data.chamber, day: booking.data.day, problem: booking.data.problem, source: "chatbot" };
       booking = null;
       var typing = addMsg(t.typing, "bot");
